@@ -625,10 +625,17 @@ test('a fresh install keeps its version and shows no notice', async ($, on) => {
 
 test('the first start after an update shows a notice once', async ($, on) => {
   const kept = new Map<string, unknown>([['lastVersion', '0.3.3']])
-  expect(await startOn($, on, '0.3.4', kept)).toEqual([
-    "Branchline updated to 0.3.4. What's new: https://github.com/dvalfrid/git-branchline/releases/tag/v0.3.4",
-  ])
+  expect(await startOn($, on, '0.3.4', kept)).toEqual(["Updated to 0.3.4. The pane links to what's new."])
   expect(kept.get('lastVersion')).toBe('0.3.4')
+
+  // The pane has the link the toast cannot draw, until it is dismissed.
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  const link = await ui.find({ type: 'Link' })
+  expect(link?.props.href).toBe('https://github.com/dvalfrid/git-branchline/releases/tag/v0.3.4')
+  expect(link?.text).toContain("What's new")
+  await ui.press({ key: 'dismiss-updated' })
+  expect(await ui.find({ type: 'Link' })).toBeUndefined()
+  await ui.unmount()
 })
 
 test('the same version starts without a notice', async ($, on) => {

@@ -4,6 +4,9 @@
 
 const RELEASES = 'https://github.com/dvalfrid/git-branchline/releases/tag/v'
 
+/** The GitHub release of a version, which lists what changed in it. */
+export const releaseUrl = (version: string): string => `${RELEASES}${version}`
+
 /** The `version` field of plugin.json's text, or undefined when it has none. */
 export const versionIn = (manifest: string): string | undefined => {
   try {
@@ -28,9 +31,11 @@ export const compareVersions = (a: string, b: string): number => {
 /**
  * The notice for a change of version, or undefined for none: a first run
  * (nothing stored yet, so a fresh install) and an unchanged version show none.
+ * A toast draws no link, so it points at the pane, which has one; it is
+ * drawn under the plugin's name, so the text leaves the name out.
  */
 export const updateNotice = (running: string, stored: unknown): string | undefined => {
   if (typeof stored !== 'string' || stored === running) return undefined
-  const verb = compareVersions(running, stored) > 0 ? 'updated to' : 'is now'
-  return `Branchline ${verb} ${running}. What's new: ${RELEASES}${running}`
+  const what = compareVersions(running, stored) > 0 ? 'Updated to' : 'Now at'
+  return `${what} ${running}. The pane links to what's new.`
 }

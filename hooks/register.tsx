@@ -12,7 +12,7 @@ import { askPrompt, canDeleteHere, deletePrompt, detailsMarkdown } from './core/
 import { bandStatus, branchTable, groupBranches, headline } from './core/table'
 import { deleteBranches, readBranchDetails, readRepo, readSignature } from './repo'
 import { createWatcher, runsGit, type Watcher } from './watch'
-import { updateNotice, versionIn } from './core/update-notice'
+import { releaseUrl, updateNotice, versionIn } from './core/update-notice'
 
 const PANE = 'branchline'
 const TITLE = 'Branchline'
@@ -189,8 +189,10 @@ const openPane = async ($: EngineInterface): Promise<void> => {
 // After an update, a notice once: the version last run is kept in $.store and
 // compared with plugin.json's at start. It waits for a surface, like the pane,
 // so the toast is seen; the new version is stored only once it has been shown.
-// A first run stores the version and shows nothing.
+// A first run stores the version and shows nothing. The toast draws no link,
+// so the pane shows a line with one until it is dismissed.
 const VERSION_KEY = 'lastVersion'
+const updatedTo = atom({ plugin: 'git-branchline', key: 'updatedTo' } as const, null as string | null)
 let hasChecked = false
 const noticeUpdate = async ($: EngineInterface): Promise<void> => {
   if (hasChecked || (await $.session.surfaces()).length === 0) return
@@ -200,7 +202,10 @@ const noticeUpdate = async ($: EngineInterface): Promise<void> => {
   const stored = await $.store.get(VERSION_KEY)
   if (stored === running) return
   const notice = updateNotice(running, stored)
-  if (notice !== undefined) $.ui.toast(notice, { timeoutMs: 15_000 })
+  if (notice !== undefined) {
+    await update($, updatedTo, () => running)
+    $.ui.toast(notice, { timeoutMs: 15_000 })
+  }
   await $.store.set(VERSION_KEY, running)
 }
 
@@ -292,7 +297,7 @@ export const register: Register = (on, given) => {
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const elements = $.ui.resolve(e)
-    const { Box, Text, Markdown, Button } = elements
+    const { Box, Text, Markdown, Button, Link } = elements
     // The terminal has no Svg: it draws a text graph and tables instead.
     const Svg = 'Svg' in elements ? elements.Svg : undefined
     const shot = await read($, snapshot)
@@ -304,6 +309,7 @@ export const register: Register = (on, given) => {
     const opened = await read($, openedBranch)
     const pending = await read($, pendingDelete)
     const notice = await read($, noticeAtom)
+    const updated = await read($, updatedTo)
 
     if (shot.state === 'loading') return <Text dimColor>Reading the repository…</Text>
     if (shot.state === 'not-repo') return <Text>This session's folder is not a Git repository.</Text>
@@ -367,6 +373,15 @@ export const register: Register = (on, given) => {
     return (
       <Box flexDirection="column" gap={1}>
         <Markdown text={headline(shot)} />
+        {updated && (
+          <Box flexDirection="row" gap={1}>
+            <Text color="success">{`Updated to ${updated}.`}</Text>
+            <Link href={releaseUrl(updated)}>What's new</Link>
+            <Button key="dismiss-updated" plain dimColor onPress={() => void update($, updatedTo, () => null)}>
+              ✕
+            </Button>
+          </Box>
+        )}
         {toolbar}
         {tab === 'graph' ? graphTab() : branchesTab()}
       </Box>

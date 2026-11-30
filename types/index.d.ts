@@ -103,6 +103,8 @@ declare module 'claude-code' {
       pendingDelete: PendingDelete | null
       /** The outcome of the last delete, shown above the branches. */
       notice: Notice | null
+      /** The version Branchline was just updated to, shown in the pane with a link until dismissed. */
+      updatedTo: string | null
       /** Whether the pane is open: the row above the prompt shows only while it is not. */
       paneUp: boolean
       /** Folding of quiet stretches and tag-only commits: userConfig's defaults, or what the pane kept in $.store. */
