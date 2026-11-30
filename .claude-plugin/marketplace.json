@@ -13,9 +13,9 @@
       "source": {
         "source": "github",
         "repo": "dvalfrid/git-branchline",
-        "ref": "v0.3.3"
+        "ref": "v0.3.4"
       },
-      "version": "0.3.3"
+      "version": "0.3.4"
     }
   ]
 }

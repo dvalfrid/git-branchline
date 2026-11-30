@@ -5,6 +5,8 @@ All notable changes are listed here. Versions follow
 
 ## Unreleased
 
+## 0.3.4 (2026-11-30)
+
 - After an update, Branchline says so once at the next start: a notice
   such as "Updated to 0.3.4", and a line at the top of the pane
   with a link to that release until you dismiss it. A fresh
