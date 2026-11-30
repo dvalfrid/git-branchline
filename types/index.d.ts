@@ -93,6 +93,8 @@ declare module 'claude-code' {
       snapshot: Shaped<Snapshot>
       /** Branch groups the person has folded away in the table. */
       hiddenGroups: BranchGroup[]
+      /** Folded stretches of the graph expanded by hand, by their newest commit. */
+      expandedRuns: string[]
       /** Branch groups showing every branch, not only the first 30. */
       fullGroups: BranchGroup[]
       /** The tab the pane shows. */

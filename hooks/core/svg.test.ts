@@ -3,7 +3,7 @@ import { expect, test } from 'claude-code/testing'
 import type { Commit } from '../../types'
 import { layoutGraph } from './layout'
 import { compactCommits } from './compact'
-import { MAX_SOURCE, ROW, edgePath, graphSvg, pills, tooltip } from './svg'
+import { MAX_SOURCE, ROW, edgePath, graphPieces, graphSvg, pills, tooltip } from './svg'
 
 const c = (id: string, parents: string, refs = '', subject = id): Commit => ({
   id,
@@ -66,7 +66,7 @@ test('hovering a row shows its commit, and a folded row lists its commits', () =
 
   expect(tooltip(rows[0]!)).toBe('d  2026-11-19  Daniel: Tip\n  HEAD -> main')
   expect(tooltip(rows[1]!).split('\n')).toEqual([
-    '4 commits (show every commit with the button below)',
+    '4 commits (Expand shows them in the graph)',
     'c  2026-11-19  Daniel: c',
     'b  2026-11-19  Daniel: b',
     'a  2026-11-19  Daniel: a',
@@ -85,4 +85,27 @@ test('pills that would run into the author and date are counted instead', () => 
   const drawn = source.match(/class="pt"[^>]*>([^<]*)</g) ?? []
   expect(drawn.length).toBeLessThan(12)
   expect(source).toMatch(/>\+\d+</)
+})
+
+test('the graph cuts into slices around a row, and an edge runs on through each', () => {
+  const commits = [c('d', 'c'), c('c', 'b'), c('b', 'a'), c('a', '')]
+  const layout = layoutGraph(commits, 'd')
+  const pieces = graphPieces(commits, layout, commit => commit.id === 'b', 500, { width: 600 })
+  expect(pieces.map(piece => [piece.start, piece.end, piece.width, piece.height])).toEqual([
+    [0, 2, 600, 2 * ROW],
+    [2, 3, 500, ROW],
+    [3, 4, 600, ROW],
+  ])
+  // Each slice shows its own rows of the whole drawing.
+  expect(pieces[1]!.source).toContain(`viewBox="0 ${2 * ROW} 500 ${ROW}"`)
+  // The edge c → b crosses the first two slices, a → nothing only the last's dot.
+  expect(pieces[0]!.source).toContain('M20 36L20 60')
+  expect(pieces[1]!.source).toContain('M20 36L20 60')
+  expect(pieces[1]!.source).not.toContain('>d<')
+  expect(pieces[1]!.source).toContain('>b<')
+
+  // With padding, the cut row's slice reaches into the rows around it.
+  const padded = graphPieces(commits, layout, commit => commit.id === 'b', 500, { width: 600 }, 5)
+  expect(padded[1]!.height).toBe(ROW + 10)
+  expect(padded[1]!.source).toContain(`viewBox="0 ${2 * ROW - 5} 500 ${ROW + 10}"`)
 })

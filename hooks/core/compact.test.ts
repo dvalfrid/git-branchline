@@ -58,3 +58,11 @@ test('authors are listed most frequent first, three at most', () => {
   expect(authors([c('a', 'b', '', 'A'), c('b', 'c', '', 'B'), c('c', 'd', '', 'B')])).toBe('B, A')
   expect(authors(['A', 'B', 'C', 'D'].map(name => c(name, 'x', '', name)))).toBe('A, B, C, …')
 })
+
+test('a chain expanded by hand stays whole, its newest commit marked', () => {
+  // c8–c5 and c4–c1 are two chains (c4 also has the feature branch); only the first opens.
+  const rows = compactCommits(HISTORY, undefined, new Set(['c8']))
+  expect(rows.map(row => row.count ?? 1)).toEqual([1, 1, 1, 1, 1, 1, 4, 1])
+  expect(rows.slice(2, 6).map(row => row.id)).toEqual(['c8', 'c7', 'c6', 'c5'])
+  expect(rows[2]!.unfolded).toBe(4)
+})

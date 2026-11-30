@@ -5,6 +5,10 @@ All notable changes are listed here. Versions follow
 
 ## Unreleased
 
+- A folded row in the graph ("9 commits") has an **Expand** button that
+  shows that stretch's commits alone; **Fold** on its newest commit folds it
+  again. Before, the only way was to turn folding off for the whole graph.
+
 ## 0.3.4 (2026-11-30)
 
 - After an update, Branchline says so once at the next start: a notice

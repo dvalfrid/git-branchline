@@ -421,3 +421,12 @@ Later work is in the issues.
   version is stored only once the toast is shown. With nothing stored it
   stays quiet, since a fresh install cannot be told from an update from a
   version before 0.3.4.
+- 2026-11-30: #4 is built. An element press cannot land inside an Svg, so
+  on the desktop the graph is cut into slices: one per folded row (or
+  expanded stretch's newest commit), drawn narrower with an Expand (Fold)
+  button beside it, and one per stretch between them. Each slice draws the
+  edges that cross it, cut off by its `viewBox`, so the lines run on. A
+  button row is about 33 px against a row's 24, so its slice reaches 5 px
+  up and down, showing only lines there. Expanded stretches are kept per
+  session by their newest commit. Without folded rows the graph is one Svg,
+  as before. The terminal keeps the check box alone.

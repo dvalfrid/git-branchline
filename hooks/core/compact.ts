@@ -15,9 +15,16 @@ export type GraphCommit = Commit & {
   firstDate?: string
   /** For a folded row, the commits it stands for, newest first. */
   members?: Commit[]
+  /** On the newest commit of a chain that was expanded by hand: how many commits it holds. */
+  unfolded?: number
 }
 
-export const compactCommits = (commits: Commit[], minRun = MIN_RUN): GraphCommit[] => {
+/**
+ * Folds the quiet chains, except those whose newest commit is in `expanded`
+ * (chains opened by hand): those stay as single commits, and their newest
+ * carries `unfolded`, so the chain can be folded again.
+ */
+export const compactCommits = (commits: Commit[], minRun = MIN_RUN, expanded: ReadonlySet<string> = new Set()): GraphCommit[] => {
   const byId = new Map(commits.map(commit => [commit.id, commit]))
   const children = new Map<string, number>()
   for (const commit of commits) {
@@ -39,6 +46,13 @@ export const compactCommits = (commits: Commit[], minRun = MIN_RUN): GraphCommit
     }
     if (chain.length < minRun) {
       out.push(commit)
+      continue
+    }
+    if (expanded.has(commit.id)) {
+      // Taken out of the folding as a whole, so a later commit of the chain
+      // does not start a shorter chain of its own.
+      for (const member of chain) folded.add(member.id)
+      out.push({ ...commit, unfolded: chain.length }, ...chain.slice(1))
       continue
     }
     for (const member of chain) folded.add(member.id)

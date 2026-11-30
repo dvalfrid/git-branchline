@@ -2,10 +2,10 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, PluginOptions, Register } from 'claude-code'
 
 import type { Branch, BranchDetails, BranchGroup, FoldMode, Notice, PendingDelete, Snapshot, View } from '../types'
-import { compactCommits } from './core/compact'
+import { compactCommits, type GraphCommit } from './core/compact'
 import { layoutGraph, tipOf } from './core/layout'
 import { assignOwners, edgeOwner } from './core/owners'
-import { LANE_COLORS, ROW, graphSvg, pills } from './core/svg'
+import { LANE_COLORS, ROW, graphPieces, graphSvg, pills } from './core/svg'
 import { textGraph } from './core/textgraph'
 import { branchListSvg } from './core/branches-svg'
 import { askPrompt, canDeleteHere, deletePrompt, detailsMarkdown } from './core/details'
@@ -79,6 +79,13 @@ const view = atom({ plugin: 'git-branchline', key: 'view' } as const, 'graph' as
 
 // Branch groups folded away in the table; old local branches start folded.
 const hiddenGroups = atom({ plugin: 'git-branchline', key: 'hiddenGroups' } as const, ['old'] as BranchGroup[])
+// Folded stretches expanded by hand, by their newest commit: the graph shows
+// their commits, and the row gets a Fold button instead of Expand.
+const expandedRuns = atom({ plugin: 'git-branchline', key: 'expandedRuns' } as const, [] as string[])
+/** Room beside a folded row for its button, in CSS pixels. */
+const RUN_BUTTON = 84
+/** How far a folded row's slice reaches up and down, so it is as tall as its button (about 33 px). */
+const RUN_PAD = 5
 
 // Groups showing every branch. Others show the first GROUP_LIMIT: each branch
 // is a drawing of its own, and a repository can have hundreds.
@@ -317,7 +324,8 @@ export const register: Register = (on, given) => {
 
     const fits = shot.commits.length <= rowsThatFit(e.props.scroll.bodyRows)
     const folded = mode === 'fold' || (mode === 'auto' && !fits)
-    const rows = folded ? compactCommits(shot.commits) : shot.commits
+    const expanded = await read($, expandedRuns)
+    const rows: GraphCommit[] = folded ? compactCommits(shot.commits, undefined, new Set(expanded)) : shot.commits
     const layout = layoutGraph(rows, tipOf(rows, shot.base))
     // Which branch each commit belongs to: graph colors, hover and the Branches dots follow it.
     const owners = assignOwners(rows, shot.base)
@@ -409,8 +417,39 @@ export const register: Register = (on, given) => {
         )
       }
 
-      const graph = graphSvg(rows, layout, { headId, width, owners })
-      return <Svg source={graph.source} alt={graph.alt} width={graph.width} height={graph.height} isInteractive />
+      // A folded stretch has Expand beside it, an expanded one Fold on its
+      // newest commit. A press lands on an element around the drawing, not in
+      // it, so the graph is cut into slices at those rows.
+      const isRun = (commit: GraphCommit) => commit.count !== undefined || commit.unfolded !== undefined
+      if (!rows.some(isRun)) {
+        const graph = graphSvg(rows, layout, { headId, width, owners })
+        return <Svg source={graph.source} alt={graph.alt} width={graph.width} height={graph.height} isInteractive />
+      }
+      const pieces = graphPieces(rows, layout, isRun, width - RUN_BUTTON, { headId, width, owners }, RUN_PAD)
+      return (
+        <Box flexDirection="column">
+          {pieces.map(piece => {
+            const svg = <Svg key={`slice-${piece.start}`} source={piece.source} alt={piece.alt} width={piece.width} height={piece.height} isInteractive />
+            const commit = rows[layout.rows[piece.start]!.row]!
+            if (piece.end - piece.start !== 1 || !isRun(commit)) return svg
+            const isFolded = commit.count !== undefined
+            return (
+              <Box key={`run-${commit.id}`} flexDirection="row" alignItems="center" columnGap={1}>
+                {svg}
+                <Button
+                  key={`${isFolded ? 'expand' : 'fold'}-${commit.id}`}
+                  dimColor
+                  onPress={() =>
+                    void update($, expandedRuns, list => (isFolded ? [...list, commit.id] : list.filter(id => id !== commit.id)))
+                  }
+                >
+                  {isFolded ? 'Expand' : 'Fold'}
+                </Button>
+              </Box>
+            )
+          })}
+        </Box>
+      )
     }
 
     /** `(HEAD → main ⇅, v1) ` with HEAD in the warning color, as git log decorates. */

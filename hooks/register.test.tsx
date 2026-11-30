@@ -174,7 +174,7 @@ test('before the first read the pane says it is reading', async $ => {
   await ui.unmount()
 })
 
-test('quiet stretches fold when they do not fit, and the button shows every commit', async ($, on) => {
+test('quiet stretches fold when they do not fit, and one expands with a press', async ($, on) => {
   // Below the tip, seven quiet commits fold into one square; the root (no parent) stays.
   const log =
     Array.from({ length: 9 }, (_, i) =>
@@ -202,9 +202,27 @@ test('quiet stretches fold when they do not fit, and the button shows every comm
 
   // A short pane folds by itself.
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop', props: { ...PANE.props, scroll: { offset: 0, bodyRows: 10 } } })
-  const svg = async () => (await ui.find({ type: 'Svg' }))?.props as { alt: string; source: string }
-  expect((await svg()).alt).toBe('Commit graph: 3 rows (9 commits, quiet stretches folded) on 1 lane.')
-  expect((await svg()).source).toContain('7 commits')
+  const svgs = async () => (await ui.findAll({ type: 'Svg' })).map(svg => svg.props as { alt: string; source: string })
+  // Cut into slices: the tip, the folded row beside its Expand button, the root.
+  expect((await svgs()).map(svg => svg.alt)).toEqual([
+    'Commit graph: 3 rows (9 commits, quiet stretches folded) on 1 lane.',
+    '7 commits (Lars).',
+    'Commit graph, rows 3 to 3.',
+  ])
+  expect((await svgs())[1]!.source).toContain('7 commits')
+
+  // Expand shows that stretch's commits, with Fold on its newest.
+  await ui.press({ key: 'expand-c1' })
+  expect((await svgs()).map(svg => svg.alt)).toEqual([
+    'Commit graph: 9 commits on 1 lane.',
+    'edit 1 (Lars).',
+    'Commit graph, rows 3 to 9.',
+  ])
+  expect(await ui.find({ key: 'fold-c1' })).toBeDefined()
+
+  // Fold puts it back.
+  await ui.press({ key: 'fold-c1' })
+  expect((await svgs())[1]!.alt).toBe('7 commits (Lars).')
   await ui.unmount()
 })
 

@@ -77,9 +77,49 @@ const laneX = (lane: number) => PAD + lane * LANE + LANE / 2
 const rowY = (row: number) => row * ROW + ROW / 2
 const color = (lane: number) => lane % LANE_COLORS.length
 
-const draw = (commits: GraphCommit[], layout: Layout, rows: number, options: GraphOptions): string => {
+/** A horizontal slice of the graph: rows `start` to `end` (exclusive), at the width given. */
+export type Piece = { source: string; alt: string; start: number; end: number; width: number; height: number }
+
+/**
+ * The graph cut into slices so a row can have a button beside it: a slice
+ * of its own for each row `isCut` picks, drawn `cutWidth` wide, and one for
+ * each stretch between them. Each slice draws the edges that cross it, cut
+ * off at its edges, so the lines run on from one slice into the next. Rows
+ * as many as `graphSvg` draws. A cut row's slice reaches `cutPad` pixels
+ * further up and down, showing only lines there, so it is as tall as the
+ * button beside it and the lines meet the slices above and below.
+ */
+export const graphPieces = (
+  commits: GraphCommit[],
+  layout: Layout,
+  isCut: (commit: GraphCommit) => boolean,
+  cutWidth: number,
+  options: GraphOptions = {},
+  cutPad = 0,
+): Piece[] => {
+  const whole = graphSvg(commits, layout, options)
+  const rows = whole.rows
+  const width = options.width ?? WIDTH
+  const pieces: Piece[] = []
+  const add = (start: number, end: number, w: number, alt: string, pad = 0) =>
+    pieces.push({ source: draw(commits, layout, rows, { ...options, width: w }, start, end, pad), alt, start, end, width: w, height: (end - start) * ROW + 2 * pad })
+  let start = 0
+  for (let row = 0; row < rows; row++) {
+    const commit = commits[layout.rows[row]!.row]!
+    if (!isCut(commit)) continue
+    if (row > start) add(start, row, width, start === 0 ? whole.alt : `Commit graph, rows ${start + 1} to ${row}.`)
+    add(row, row + 1, cutWidth, `${commit.subject} (${commit.author}).`, cutPad)
+    start = row + 1
+  }
+  if (rows > start) add(start, rows, width, start === 0 ? whole.alt : `Commit graph, rows ${start + 1} to ${rows}.`)
+  return pieces
+}
+
+const draw = (commits: GraphCommit[], layout: Layout, rows: number, options: GraphOptions, start = 0, end = rows, pad = 0): string => {
   const width = options.width ?? WIDTH
   const height = Math.max(rows, 1) * ROW
+  const top = start * ROW - pad
+  const shown = Math.max(end - start, 1) * ROW + 2 * pad
   const textX = PAD + layout.laneCount * LANE + 8
   const out: string[] = []
   const owners = options.owners
@@ -95,7 +135,7 @@ const draw = (commits: GraphCommit[], layout: Layout, rows: number, options: Gra
   }
 
   out.push(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMinYMin meet">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${shown}" viewBox="0 ${top} ${width} ${shown}" preserveAspectRatio="xMinYMin meet">`,
     `<style>${STYLE}</style>`,
   )
 
@@ -107,11 +147,13 @@ const draw = (commits: GraphCommit[], layout: Layout, rows: number, options: Gra
   for (const edge of layout.edges) {
     if (edge.from >= rows) continue
     const to = edge.to !== undefined && edge.to < rows ? edge.to : undefined
+    // Only the edges that cross this slice.
+    if (rowY(edge.from) >= top + shown || (to === undefined ? height : rowY(to)) <= top) continue
     const d = edgePath(edge.from, to, edge.fromLane, edge.viaLane, edge.toLane, height)
     const key = owners ? (edgeOwner(edge, ids, owners) ?? -1) : -1
     part(key).edges.push(`<path class="s${edgeColor(edge)}" d="${d}"/><path class="hl" d="${d}"/>`)
   }
-  for (const row of layout.rows.slice(0, rows)) {
+  for (const row of layout.rows.slice(start, end)) {
     const commit = commits[row.row]!
     const x = laneX(row.lane)
     const y = rowY(row.row)
@@ -143,7 +185,7 @@ const draw = (commits: GraphCommit[], layout: Layout, rows: number, options: Gra
     starts.set(owner.start, [...(starts.get(owner.start) ?? []), { name: owner.name, color: owner.color }])
   }
 
-  for (const row of layout.rows.slice(0, rows)) {
+  for (const row of layout.rows.slice(start, end)) {
     const commit = commits[row.row]!
     const x = laneX(row.lane)
     const y = rowY(row.row)
@@ -251,7 +293,7 @@ export const tooltip = (commit: GraphCommit): string => {
   if (!commit.members) return [line(commit), ...commit.refs.map(ref => `  ${ref}`)].join('\n')
   const shown = commit.members.slice(0, TOOLTIP_LINES).map(line)
   const rest = commit.members.length - shown.length
-  return [`${commit.members.length} commits (show every commit with the button below)`, ...shown, ...(rest > 0 ? [`… and ${rest} more`] : [])].join('\n')
+  return [`${commit.members.length} commits (Expand shows them in the graph)`, ...shown, ...(rest > 0 ? [`… and ${rest} more`] : [])].join('\n')
 }
 
 export type Pill = { text: string; kind: 'head' | 'branch' | 'remote' | 'both' | 'tag' }

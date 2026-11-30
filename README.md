@@ -17,7 +17,8 @@ Git client.
 
 - **Graph tab**: the commit graph, colored by branch, with ref pills, `HEAD`
   marked and hover tooltips. Long quiet stretches fold into one row when the
-  graph does not fit, and commits only a tag keeps are hidden; two check
+  graph does not fit; **Expand** beside a folded row shows its commits, and
+  **Fold** folds them again. Commits only a tag keeps are hidden; two check
   boxes change both (see Settings).
 - **Branches tab**: branches grouped as Active, Local and remote, Remote only
   and Old local, with age, ahead/behind bars and status, the first 30 of a
@@ -239,7 +240,8 @@ over them:
 
 Unchecked, **Fold quiet stretches** never folds; checked, it folds when the
 graph does not fit (`auto`), or always if the default says `always`. A
-folded row lists its commits when you hover it.
+folded row lists its commits when you hover it, and **Expand** beside it
+shows them in the graph.
 
 ## Develop
 
