@@ -67,7 +67,7 @@ h1 span{background:linear-gradient(90deg,var(--teal),var(--purple) 55%,var(--cor
 .install code::before{content:'> ';color:var(--dim)}
 button.copy{flex:none;font:600 14px var(--sans);color:var(--bg);background:var(--fg);border:0;border-radius:8px;padding:9px 14px;cursor:pointer}
 button.copy:hover{background:#fff}
-.soon{display:inline-block;margin-left:4px;padding:1px 8px;border:1px solid var(--amber);border-radius:999px;color:var(--amber);font-size:12px;font-weight:600;white-space:nowrap;vertical-align:1px}
+.soon{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--purple);background:#7F77DD26;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle;white-space:nowrap}
 .cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:18px;font-size:15px}
 .cta a{padding:8px 16px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--dim)}
 .cta a:hover{color:var(--fg);border-color:var(--dim)}
@@ -83,7 +83,7 @@ h2{font-size:30px;margin:0 0 8px;letter-spacing:-.01em}
 .sub{color:var(--dim);margin:0 0 28px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
-.card h3{margin:0 0 6px;font-size:18px;display:flex;align-items:center;gap:10px}
+.card h3{margin:0 0 6px;font-size:18px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .card h3::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--c,var(--teal));flex:none}
 .card p{margin:0;color:var(--dim);font-size:15.5px}
 code{font-family:var(--mono);font-size:.92em}
@@ -138,12 +138,13 @@ footer a{color:var(--dim)}
     <h2>What you get</h2>
     <p class="sub">Made for the Claude desktop app, with a text fallback for the terminal.</p>
     <div class="grid">
-      <div class="card" style="--c:var(--teal)"><h3>Graph tab</h3><p>The commit graph colored by branch, with ref pills, <code>HEAD</code> ringed and tooltips on hover. Quiet stretches fold into one row when the graph does not fit, and Expand opens one <span class="soon">Coming in v0.3.5</span></p></div>
+      <div class="card" style="--c:var(--teal)"><h3>Graph tab</h3><p>The commit graph colored by branch, with ref pills, <code>HEAD</code> ringed and tooltips on hover. Quiet stretches fold into one row when the graph does not fit.</p></div>
       <div class="card" style="--c:var(--coral)"><h3>Branches tab</h3><p>Branches grouped as Active, Local and remote, Remote only and Old local, with age, ahead/behind bars and status.</p></div>
       <div class="card" style="--c:var(--purple)"><h3>Open a branch</h3><p>See its commits and most changed files, ask Claude about it, copy its name, or clean it up.</p></div>
       <div class="card" style="--c:#378ADD"><h3>Always current</h3><p>Reads again after every <code>git</code> command Claude runs, and notices changes from a terminal or another Git client within seconds.</p></div>
       <div class="card" style="--c:#D4537E"><h3>One click away</h3><p>A row above the prompt shows the checked-out branch and opens the pane. <code>/branchline</code> does the same.</p></div>
       <div class="card" style="--c:#9c9a92"><h3>Terminal too</h3><p>In a terminal session the graph is drawn as text in the style of <code>git log --graph</code>.</p></div>
+      <div class="card" style="--c:var(--purple)"><h3>Expand and fold <span class="soon">coming in v0.3.5</span></h3><p>Expand beside a folded row shows that stretch's commits in the graph, and Fold folds them again, without turning folding off for the whole graph.</p></div>
       <div class="card" style="--c:var(--amber)"><h3>Two settings</h3><p>Check boxes beside the tabs fold quiet stretches (by default only when the graph does not fit) and show commits only a tag keeps. They are kept between sessions.</p></div>
     </div>
     <div class="shots">
