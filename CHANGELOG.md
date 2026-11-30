@@ -10,6 +10,8 @@ All notable changes are listed here. Versions follow
   with a link to that release until you dismiss it. A fresh
   install shows none, and so does the first start after updating from 0.3.3
   or earlier, which kept no version to compare with.
+- The website said Branchline needs Claude Code 2.1.326; it says 2.1.284,
+  as the README does.
 
 ## 0.3.3 (2026-11-25)
 

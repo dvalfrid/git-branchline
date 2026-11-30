@@ -122,6 +122,10 @@ and turn on auto-update. Alternatively, add `"autoUpdate": true` next to
 `~/.claude/settings.json`. The update runs a few minutes after your first
 message in a session and applies after `/reload-plugins` or the next start.
 
+After an update, Branchline says so once: a short notice, and a line at the
+top of the pane with a **What's new** link to the release, which stays until
+you dismiss it with ✕. A fresh install shows none.
+
 To remove it:
 
 ```
