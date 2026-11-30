@@ -67,6 +67,7 @@ h1 span{background:linear-gradient(90deg,var(--teal),var(--purple) 55%,var(--cor
 .install code::before{content:'> ';color:var(--dim)}
 button.copy{flex:none;font:600 14px var(--sans);color:var(--bg);background:var(--fg);border:0;border-radius:8px;padding:9px 14px;cursor:pointer}
 button.copy:hover{background:#fff}
+.soon{display:inline-block;margin-left:4px;padding:1px 8px;border:1px solid var(--amber);border-radius:999px;color:var(--amber);font-size:12px;font-weight:600;white-space:nowrap;vertical-align:1px}
 .cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:18px;font-size:15px}
 .cta a{padding:8px 16px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--dim)}
 .cta a:hover{color:var(--fg);border-color:var(--dim)}
@@ -137,7 +138,7 @@ footer a{color:var(--dim)}
     <h2>What you get</h2>
     <p class="sub">Made for the Claude desktop app, with a text fallback for the terminal.</p>
     <div class="grid">
-      <div class="card" style="--c:var(--teal)"><h3>Graph tab</h3><p>The commit graph colored by branch, with ref pills, <code>HEAD</code> ringed and tooltips on hover. Quiet stretches fold into one row when the graph does not fit, and Expand opens one.</p></div>
+      <div class="card" style="--c:var(--teal)"><h3>Graph tab</h3><p>The commit graph colored by branch, with ref pills, <code>HEAD</code> ringed and tooltips on hover. Quiet stretches fold into one row when the graph does not fit, and Expand opens one <span class="soon">Coming in v0.3.5</span></p></div>
       <div class="card" style="--c:var(--coral)"><h3>Branches tab</h3><p>Branches grouped as Active, Local and remote, Remote only and Old local, with age, ahead/behind bars and status.</p></div>
       <div class="card" style="--c:var(--purple)"><h3>Open a branch</h3><p>See its commits and most changed files, ask Claude about it, copy its name, or clean it up.</p></div>
       <div class="card" style="--c:#378ADD"><h3>Always current</h3><p>Reads again after every <code>git</code> command Claude runs, and notices changes from a terminal or another Git client within seconds.</p></div>
