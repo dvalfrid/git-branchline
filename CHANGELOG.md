@@ -5,6 +5,11 @@ All notable changes are listed here. Versions follow
 
 ## Unreleased
 
+- After an update, Branchline says so once at the next start: a notice
+  such as "Branchline updated to 0.3.4" with a link to that release. A fresh
+  install shows none, and so does the first start after updating from 0.3.3
+  or earlier, which kept no version to compare with.
+
 ## 0.3.3 (2026-11-25)
 
 - The README has a FAQ. Its first entry covers an update that fails with

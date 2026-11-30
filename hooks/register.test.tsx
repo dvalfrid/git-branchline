@@ -596,3 +596,41 @@ test('a group of many branches shows the first 30 until asked for all', async ($
   expect((await ui.find({ key: 'more-old' }))?.text).toBe('Show the first 30')
   await ui.unmount()
 })
+
+/** A session start with a surface, this version in plugin.json and `kept` as the store; the toasts it shows. */
+const startOn = async ($: Engine, on: On, version: string, kept: Map<string, unknown>): Promise<string[]> => {
+  const toasts: string[] = []
+  on('command.register', () => ({ value: { command: 'branchline' } }))
+  on('session.surfaces', () => ({ value: ['desktop'] }))
+  on('ui.panes', () => ({ value: [] }))
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('process.run', (_, e) => ({ value: fakeGit(e.argv) }))
+  on('fs.read', (_, e) => ({ value: e.path.endsWith('plugin.json') ? JSON.stringify({ name: 'git-branchline', version }) : '' }))
+  on('ui.toast', (_, e) => {
+    toasts.push(e.text)
+    return { value: undefined }
+  })
+  storeIn(on, kept)
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  await settle()
+  return toasts
+}
+
+test('a fresh install keeps its version and shows no notice', async ($, on) => {
+  const kept = new Map<string, unknown>()
+  expect(await startOn($, on, '0.3.4', kept)).toEqual([])
+  expect(kept.get('lastVersion')).toBe('0.3.4')
+})
+
+test('the first start after an update shows a notice once', async ($, on) => {
+  const kept = new Map<string, unknown>([['lastVersion', '0.3.3']])
+  expect(await startOn($, on, '0.3.4', kept)).toEqual([
+    "Branchline updated to 0.3.4. What's new: https://github.com/dvalfrid/git-branchline/releases/tag/v0.3.4",
+  ])
+  expect(kept.get('lastVersion')).toBe('0.3.4')
+})
+
+test('the same version starts without a notice', async ($, on) => {
+  expect(await startOn($, on, '0.3.4', new Map<string, unknown>([['lastVersion', '0.3.4']]))).toEqual([])
+})

@@ -12,6 +12,7 @@ import { askPrompt, canDeleteHere, deletePrompt, detailsMarkdown } from './core/
 import { bandStatus, branchTable, groupBranches, headline } from './core/table'
 import { deleteBranches, readBranchDetails, readRepo, readSignature } from './repo'
 import { createWatcher, runsGit, type Watcher } from './watch'
+import { updateNotice, versionIn } from './core/update-notice'
 
 const PANE = 'branchline'
 const TITLE = 'Branchline'
@@ -185,11 +186,30 @@ const openPane = async ($: EngineInterface): Promise<void> => {
   })
 }
 
+// After an update, a notice once: the version last run is kept in $.store and
+// compared with plugin.json's at start. It waits for a surface, like the pane,
+// so the toast is seen; the new version is stored only once it has been shown.
+// A first run stores the version and shows nothing.
+const VERSION_KEY = 'lastVersion'
+let hasChecked = false
+const noticeUpdate = async ($: EngineInterface): Promise<void> => {
+  if (hasChecked || (await $.session.surfaces()).length === 0) return
+  hasChecked = true
+  const running = versionIn(await $.fs.read(`${$.plugin.root}/.claude-plugin/plugin.json`))
+  if (running === undefined) return
+  const stored = await $.store.get(VERSION_KEY)
+  if (stored === running) return
+  const notice = updateNotice(running, stored)
+  if (notice !== undefined) $.ui.toast(notice, { timeoutMs: 15_000 })
+  await $.store.set(VERSION_KEY, running)
+}
+
 export const register: Register = (on, given) => {
   options = given
   on('session.attach', async ($, e, next) => {
     const attached = await next(e)
     void openPane($)
+    void noticeUpdate($).catch(() => undefined)
     return attached
   })
   on('session.start', async ($, e, next) => {
@@ -202,6 +222,7 @@ export const register: Register = (on, given) => {
       .then(panes => update($, paneUp, () => panes.some(pane => pane.id === PANE)))
       .catch(() => undefined)
     void openPane($)
+    void noticeUpdate($).catch(() => undefined)
     // The settings first, so the first read knows whether to take tag-only commits.
     await loadPrefs($).catch(() => undefined)
     void watch($).check(true)

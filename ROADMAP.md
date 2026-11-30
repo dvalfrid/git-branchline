@@ -412,3 +412,10 @@ Later work is in the issues.
   until after 1.0 too (#6). Claude Code only says so in the session where
   the update ran, so it is easy to miss. The README now has a FAQ for
   updates that fail over SSH, and it explains how to turn on auto-update.
+- 2026-11-30: #6 is built after all, since it is small and stands alone.
+  The version last run is kept in `$.store` (`lastVersion`) and compared
+  with `plugin.json`'s at start; a change shows a toast for 15 seconds with
+  a link to the release. It waits for a surface, like the pane, and the new
+  version is stored only once the toast is shown. With nothing stored it
+  stays quiet, since a fresh install cannot be told from an update from a
+  version before 0.3.4.
