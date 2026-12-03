@@ -11,6 +11,7 @@
   "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://github.com/dvalfrid/git-branchline#readme",
   "supportUrl": "https://github.com/dvalfrid/git-branchline/issues",
+  "privacyPolicyUrl": "https://git-branchline.codeby.se/privacy.html",
   "repository": "https://github.com/dvalfrid/git-branchline",
   "license": "MIT",
   "keywords": [

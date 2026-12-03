@@ -5,6 +5,10 @@ All notable changes are listed here. Versions follow
 
 ## Unreleased
 
+- A privacy policy on the website (Branchline collects and sends nothing),
+  linked from `plugin.json` for the plugin directory, and the README says
+  what Branchline runs and reads.
+
 ## 0.3.5 (2026-12-03)
 
 - A folded row in the graph ("9 commits") has an **Expand** button that
