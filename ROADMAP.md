@@ -2,7 +2,7 @@
 
 ## Now / next
 
-Steps 1–9 are done and 0.3.2 is released. Toward 1.0:
+Steps 1–9 are done and 0.3.5 is released. Toward 1.0:
 
 - [x] Install from the marketplace, tried in a clean configuration.
 - [x] Unusual repositories (empty, detached, shallow, worktree, submodule,
@@ -26,8 +26,8 @@ Steps 1–9 are done and 0.3.2 is released. Toward 1.0:
 - [x] A real screenshot of the pane for the README, the website and the
       plugin directory (`docs/screenshot-graph.png`,
       `docs/screenshot-branches.png`, taken on a larger repository).
-- [ ] Submit to the plugin directory. Waiting for Verified status for
-      Code By AB, requested 2026-11-21 (below).
+- [ ] Submit to the plugin directory. Code By AB is Verified since
+      2026-12-01 (below), so 0.3.5 is to be submitted.
 - [x] The first release from the Release workflow: 0.3.0.
 
 Anything new starts as an issue.
@@ -430,3 +430,6 @@ Later work is in the issues.
   up and down, showing only lines there. Expanded stretches are kept per
   session by their newest commit. Without folded rows the graph is one Svg,
   as before. The terminal keeps the check box alone.
+- 2026-12-01: Code By AB is Verified. The request (CASE-9B90FE34) closed
+  by itself as "made Verified another way". The directory submission can go
+  ahead, with 0.3.5 so that it carries Expand and fold.
