@@ -5,6 +5,8 @@ All notable changes are listed here. Versions follow
 
 ## Unreleased
 
+## 0.3.5 (2026-12-03)
+
 - A folded row in the graph ("9 commits") has an **Expand** button that
   shows that stretch's commits alone; **Fold** on its newest commit folds it
   again. Before, the only way was to turn folding off for the whole graph.
