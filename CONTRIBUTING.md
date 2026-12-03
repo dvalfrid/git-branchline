@@ -31,7 +31,8 @@ open, this writes them and stops at "Not logged in":
 CLAUDE_CODE_PLUGIN_DIR_WATCH=1 claude -p ok --plugin-dir .
 ```
 
-Then `npx -p typescript@5 tsc -p .` type-checks the code, tests included.
+Then `tsc -p .` type-checks the code, tests included. It is TypeScript 5,
+installed with `npm install --global typescript@5`.
 
 ## Making a change
 
@@ -43,7 +44,7 @@ Then `npx -p typescript@5 tsc -p .` type-checks the code, tests included.
    claude plugin validate .
    claude plugin test .
    node scripts/check.mjs
-   npx -p typescript@5 tsc -p .
+   tsc -p .
    ```
    Run them with a current `claude` (`claude --version`; `claude update`).
    The desktop app runs its own copy, so the `claude` on `PATH` can be far

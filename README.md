@@ -37,6 +37,21 @@ after two presses. Anything else that changes the repository, such as
 `git branch -D` or deleting a branch on a remote, is handed to Claude as a
 prompt for you to send, and runs with Claude's usual permission prompts.
 
+### What it runs and reads
+
+- **One program, `git`.** Branchline runs `git -C <repository> …` as a list
+  of arguments, never through a shell. Some arguments come from the
+  repository itself, such as a branch name to read or delete, so they are
+  not all fixed text. It never runs `git fetch`, `pull` or `push`.
+- **One file of its own.** It reads its own `plugin.json` to know its
+  version, for the notice after an update.
+- **Nothing leaves your machine.** Branchline makes no network calls and
+  sends nothing anywhere.
+- **A hook on Claude's tool calls.** After a Bash or PowerShell command has
+  run, Branchline looks at whether it ran `git`, and if so reads the
+  repository again. It does not change the call, and it keeps nothing of it.
+- **`/branchline`.** The one command it adds, which opens the pane.
+
 ## Try it
 
 In any session whose folder is a Git repository:
@@ -168,7 +183,7 @@ then start a new session.
 
 ```
 × Failed to update plugin "git-branchline@git-branchline": Failed to clone repository: …
-Load key "/c/Users/you/.ssh/key.pub": invalid format
+Load key "…": invalid format
 git@github.com: Permission denied (publickey).
 ```
 
@@ -261,8 +276,10 @@ Checks:
 claude plugin validate .
 claude plugin test .
 node scripts/check.mjs
-npx -p typescript@5 tsc -p .
+tsc -p .
 ```
+
+`tsc` is TypeScript 5 (`npm install --global typescript@5`).
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for how the code is laid out and how
 to send a change, and [ROADMAP.md](ROADMAP.md) for what is planned and why
