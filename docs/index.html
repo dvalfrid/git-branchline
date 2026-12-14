@@ -33,7 +33,7 @@
   "description": "A Claude Code plugin that shows your repository's live Git history in a pane beside the chat: branches, tags, HEAD and how each branch stands against main.",
   "url": "https://git-branchline.codeby.se/",
   "image": "https://git-branchline.codeby.se/screenshot-graph.png",
-  "screenshot": ["https://git-branchline.codeby.se/screenshot-graph.png", "https://git-branchline.codeby.se/screenshot-branches.png", "https://git-branchline.codeby.se/screenshot-tooltip.png", "https://git-branchline.codeby.se/screenshot-expand-fold.png"],
+  "screenshot": ["https://git-branchline.codeby.se/screenshot-graph.png", "https://git-branchline.codeby.se/screenshot-branches.png", "https://git-branchline.codeby.se/screenshot-tooltip.png", "https://git-branchline.codeby.se/screenshot-expand.png", "https://git-branchline.codeby.se/screenshot-fold.png"],
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "Windows, macOS, Linux",
   "license": "https://opensource.org/licenses/MIT",
@@ -76,8 +76,16 @@ button.copy:hover{background:#fff}
 .window .bar i{width:11px;height:11px;border-radius:50%;background:#4a4945}
 .window img{display:block;width:100%;height:auto}
 .caption{color:var(--dim);font-size:14px;text-align:center;margin-top:12px}
-.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;align-items:start;margin-top:28px}
-.shots .stack{display:grid;gap:20px}.shots img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;box-shadow:0 20px 50px #0007}
+.tour{display:grid;gap:56px;margin-top:8px}
+.tour .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
+.tour .row:nth-child(even) .text{order:-1}
+.tour img{display:block;width:100%;max-width:520px;height:auto;margin:0 auto;border:1px solid var(--line);border-radius:12px;box-shadow:0 20px 50px #0007}
+.tour .pair{display:grid;gap:28px}
+.tour h3{font-size:22px;margin:0 0 10px;letter-spacing:-.01em}
+.tour p{margin:0 0 12px;color:var(--dim)}
+.tour ul{margin:0;padding-left:20px;color:var(--dim)}
+.tour li{margin:4px 0}
+@media (max-width:760px){.tour .row{grid-template-columns:minmax(0,1fr);gap:20px}.tour .row:nth-child(even) .text{order:0}}
 section{padding:72px 0 0}
 h2{font-size:30px;margin:0 0 8px;letter-spacing:-.01em}
 .sub{color:var(--dim);margin:0 0 28px}
@@ -147,15 +155,56 @@ footer a{color:var(--dim)}
       <div class="card" style="--c:var(--purple)"><h3>Expand and fold</h3><p>Expand, a small blue chip on a folded row like the <code>HEAD</code> label, shows that stretch's commits in the graph, and Fold folds them again, without turning folding off for the whole graph. The graph's lines run on unbroken past them.</p></div>
       <div class="card" style="--c:var(--amber)"><h3>Two settings</h3><p>Check boxes beside the tabs fold quiet stretches (by default only when the graph does not fit) and show commits only a tag keeps. They are kept between sessions.</p></div>
     </div>
-    <div class="shots">
-      <img src="screenshot-graph.png" width="515" height="892" loading="lazy" alt="The Branchline pane in the Claude desktop app: the Graph tab of a repository with several branches, release tags and folded stretches, each with an Expand chip">
-      <div class="stack">
+  </section>
+
+  <section id="tour">
+    <h2>A closer look</h2>
+    <p class="sub">The pane in the Claude desktop app, on real repositories.</p>
+    <div class="tour">
+      <div class="row">
+        <img src="screenshot-graph.png" width="515" height="892" loading="lazy" alt="The Graph tab of a repository with several branches, release tags and folded stretches, each with an Expand chip">
+        <div class="text">
+          <h3>The whole history at a glance</h3>
+          <p>The Graph tab draws every commit as a row, newest first, with each branch in its own color, so you see at once where work branched off and where it came back.</p>
+          <ul>
+            <li>Branches and tags are pills on their commit; <code>HEAD</code> is ringed.</li>
+            <li><code>main ⇅</code> means the branch and its copy on the remote are on the same commit.</li>
+            <li>Long stretches with nothing happening fold into one row, a square in the line, so the interesting part fits.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="row">
+        <img src="screenshot-tooltip.png" width="548" height="438" loading="lazy" alt="Hovering the HEAD row: a card with the commit's id, date, author and full message, and its refs">
+        <div class="text">
+          <h3>Hover for the details</h3>
+          <p>A row shows as much as fits. Rest the pointer on it and a card gives the rest: the commit's id, date, author and whole message, and every branch and tag on it.</p>
+          <p>On a folded row the card lists the commits it holds.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="pair">
+          <img src="screenshot-expand.png" width="561" height="330" loading="lazy" alt="A folded row of four commits with its Expand chip">
+          <img src="screenshot-fold.png" width="561" height="403" loading="lazy" alt="The same stretch expanded, its four commits in the graph and Fold on the newest">
+        </div>
+        <div class="text">
+          <h3>Open one stretch</h3>
+          <p>Press <strong>Expand</strong> on a folded row to see its commits in the graph, in place. <strong>Fold</strong> on the newest of them puts them back.</p>
+          <p>Only that stretch opens; the rest of the graph stays folded. To never fold, uncheck <em>Fold quiet stretches</em>.</p>
+        </div>
+      </div>
+      <div class="row">
         <img src="screenshot-branches.png" width="709" height="418" loading="lazy" alt="The Branches tab: active branches with HEAD marked, how far each is behind and ahead of main, and branches that are only on the remote">
-        <img src="screenshot-tooltip.png" width="548" height="438" loading="lazy" alt="Hovering the HEAD row: a card with the commit's id, date, author and full message, broken over two lines, and its refs">
-        <img src="screenshot-expand-fold.png" width="561" height="747" loading="lazy" alt="A folded row of four commits with its Expand chip, and the same stretch expanded, with Fold on its newest commit">
+        <div class="text">
+          <h3>Every branch, and how it stands</h3>
+          <p>The Branches tab lists them in groups: active, local and remote, only on the remote, and old local branches.</p>
+          <ul>
+            <li>Bars show how far each is behind and ahead of <code>main</code>.</li>
+            <li>Open one to see its commits and most changed files, or ask Claude about it.</li>
+            <li>Clean up merged local branches with two presses.</li>
+          </ul>
+        </div>
       </div>
     </div>
-    <p class="caption">The pane in the Claude desktop app, on a real repository.</p>
   </section>
 
   <section>

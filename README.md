@@ -32,7 +32,7 @@ Git client.
 
 <img src="docs/screenshot-graph.png" width="420" alt="The Graph tab in the Claude desktop app: a repository with several branches, release tags and folded stretches"> <img src="docs/screenshot-branches.png" width="420" alt="The Branches tab: active branches with HEAD marked, how far each is behind and ahead of main, and branches that are only on the remote">
 
-<img src="docs/screenshot-tooltip.png" width="420" alt="Hovering the HEAD row: a card with the commit's id, date, author and full message, and its refs"> <img src="docs/screenshot-expand-fold.png" width="420" alt="A folded row of four commits with its Expand chip, and the same stretch expanded, with Fold on its newest commit">
+<img src="docs/screenshot-tooltip.png" width="420" alt="Hovering the HEAD row: a card with the commit's id, date, author and full message, and its refs"> <img src="docs/screenshot-expand.png" width="420" alt="A folded row of four commits with its Expand chip"> <img src="docs/screenshot-fold.png" width="420" alt="The same stretch expanded, its four commits in the graph and Fold on the newest">
 
 Branchline only reads the repository. The one exception: it can delete a
 **merged local** branch with `git branch -d` (which refuses unmerged work),
