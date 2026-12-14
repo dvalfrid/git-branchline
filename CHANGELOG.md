@@ -5,6 +5,10 @@ All notable changes are listed here. Versions follow
 
 ## Unreleased
 
+- **Expand** and **Fold** look like small buttons: blue text in a rounded
+  blue chip, the size of the labels beside them, and the row keeps its
+  height (#14).
+
 ## 0.3.9 (2026-12-14)
 
 - **Expand** and **Fold** beside a folded row are plain text the size of

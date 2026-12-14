@@ -84,6 +84,10 @@ const hiddenGroups = atom({ plugin: 'git-branchline', key: 'hiddenGroups' } as c
 const expandedRuns = atom({ plugin: 'git-branchline', key: 'expandedRuns' } as const, [] as string[])
 /** Room beside a folded row for its Expand or Fold link, in CSS pixels. */
 const RUN_BUTTON = 64
+/** Expand and Fold are drawn in the graph's blue lane color, which reads in light and dark mode. */
+const RUN_LINK = LANE_COLORS[5]!
+/** A tint of the same blue behind it, inside a rounded border, so it reads as a button. */
+const RUN_CHIP = '#378ADD33'
 /**
  * How far a folded row's slice reaches up and down, showing only lines there.
  * The link beside it is a line of text, about 22 px against the row's 24; the
@@ -452,18 +456,23 @@ export const register: Register = (on, given) => {
             return (
               <Box key={`run-${commit.id}`} flexDirection="row" alignItems="center" columnGap={1}>
                 {svg}
-                {/* Plain: drawn as a line of text, like the check boxes, so it
-                    is no taller than the row beside it. */}
-                <Button
-                  key={`${isFolded ? 'expand' : 'fold'}-${commit.id}`}
-                  plain
-                  dimColor
-                  onPress={() =>
-                    void update($, expandedRuns, list => (isFolded ? [...list, commit.id] : list.filter(id => id !== commit.id)))
-                  }
-                >
-                  {isFolded ? 'Expand' : 'Fold'}
-                </Button>
+                {/* Plain: drawn as a line of text, like the check boxes, in
+                    the graph's blue. The Box around it gives it rounded corners
+                    and a tint, so it reads as a button; a line of text in a thin
+                    border is still lower than the folded row's slice (24 px plus
+                    a 2 px margin above and below), so the row keeps its height.
+                    A Button may not hold a Box, so the Box holds the Button. */}
+                <Box borderStyle="round" borderColor={RUN_LINK} backgroundColor={RUN_CHIP} padding={0} paddingX={0}>
+                  <Button
+                    key={`${isFolded ? 'expand' : 'fold'}-${commit.id}`}
+                    plain
+                    onPress={() =>
+                      void update($, expandedRuns, list => (isFolded ? [...list, commit.id] : list.filter(id => id !== commit.id)))
+                    }
+                  >
+                    <Text color={RUN_LINK} weight="medium" size="caption">{isFolded ? 'Expand' : 'Fold'}</Text>
+                  </Button>
+                </Box>
               </Box>
             )
           })}
