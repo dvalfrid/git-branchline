@@ -459,3 +459,15 @@ Later work is in the issues.
   the date without its year, nothing), and a row takes the longest that
   leaves 12 characters for the subject, shortening again if its pills
   reach further. The tooltip still has everything.
+- 2026-12-14: the directory's automatic check refused 0.3.7. The finding
+  that stops it is the author name: `claude` matched in "Code By AB", which
+  the appeal (CASE-E6CC7CCF) already answered: Anthropic wrote that the name
+  is fine, so the author stays and the appeal is left to settle it. Of the
+  other findings, these were cleared: the root `CLAUDE.md` moved to
+  `.claude/CLAUDE.md` (still loaded when developing; `.gitignore` keeps the
+  rest of `.claude/` out), the install commands for TypeScript became a link
+  to its download page, and the README lists each hook and the `git` calls
+  that take a branch name. Left as they are: `icon`, `documentationUrl`,
+  `supportUrl` and `privacyPolicyUrl` (listing fields the directory reads),
+  image file names in CHANGELOG and ROADMAP (history, not commands), and a
+  "credential" in `plugin.json`, which holds none.

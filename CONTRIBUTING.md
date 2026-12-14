@@ -6,7 +6,7 @@ Thanks for helping. Bug reports, ideas and pull requests are all welcome.
 
 - Open an issue first for anything larger than a small fix, so we can agree
   on the approach before you spend time on it.
-- Read [CLAUDE.md](CLAUDE.md): it describes how a Claude Code mod is built,
+- Read [.claude/CLAUDE.md](.claude/CLAUDE.md): it describes how a Claude Code mod is built,
   how this one is laid out, and the rules it follows. It is also the context
   file a Claude Code session in this repository reads.
 - [ROADMAP.md](ROADMAP.md) lists open questions and the decisions made so far,
@@ -31,8 +31,8 @@ open, this writes them and stops at "Not logged in":
 CLAUDE_CODE_PLUGIN_DIR_WATCH=1 claude -p ok --plugin-dir .
 ```
 
-Then `tsc -p .` type-checks the code, tests included. It is TypeScript 5,
-installed with `npm install --global typescript@5`.
+Then `tsc -p .` type-checks the code, tests included. It is TypeScript 5; see
+[its download page](https://www.typescriptlang.org/download) for how to get it.
 
 ## Making a change
 

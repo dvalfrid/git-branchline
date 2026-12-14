@@ -39,10 +39,17 @@ prompt for you to send, and runs with Claude's usual permission prompts.
 
 ### What it runs, reads and sends
 
-- **One program, `git`.** Branchline runs `git` in the session's repository,
-  as a list of arguments, never through a shell. Some arguments come from the
-  repository itself, such as a branch name to read or delete, so they are
-  not all fixed text. It never runs `git fetch`, `pull` or `push`.
+- **One program, `git`, to read the repository.** Branchline starts no other
+  program. It runs `git` in the session's repository, as a list of
+  arguments, never through a shell. Some arguments come from the repository
+  itself, so they are not all fixed text: when you open a branch in the
+  Branches tab, its name goes to `git log` and `git diff --numstat` to list
+  its commits and changed files, and **Delete** passes it to
+  `git branch -d`. A branch name is always a single argument: a revision
+  for `git log` and `git diff`, and after `--` for `git branch -d`. Git
+  allows no branch name that starts with `-`, so it is never read as an
+  option, and it is never run as a command. It never runs `git fetch`, `pull` or `push`, so
+  `git` makes no network connection for it.
 - **When it runs.** At the start of each session, then every 5 seconds a
   cheap check of the refs and `HEAD` (`git for-each-ref`, `git rev-parse`),
   and the full read (`git log`, `git for-each-ref`) only when that check sees
@@ -56,10 +63,26 @@ prompt for you to send, and runs with Claude's usual permission prompts.
   sends nothing anywhere: not to Code By AB, not to Anthropic, not to
   anyone else. What it shows in the pane is drawn by Claude Code on your
   computer and is not added to the conversation with Claude.
-- **A hook on Claude's tool calls.** After a Bash or PowerShell command has
-  run, Branchline looks at whether it ran `git`, and if so reads the
-  repository again. It does not change the call, and it keeps nothing of it.
-- **`/branchline`.** The one command it adds, which opens the pane.
+- **What it reads of the conversation.** Only the command text of Claude's
+  Bash and PowerShell calls, after they have run, to see whether they ran
+  `git`; if so it reads the repository again. It does not change the call,
+  keeps nothing of it and sends it nowhere. It reads no messages.
+- **`/branchline`.** The one command it adds, which opens the pane and
+  reads the repository again.
+
+Its hooks, all in `hooks/register.tsx`:
+
+| Hook | What it does |
+|---|---|
+| `session.start`, `session.attach` | Adds `/branchline`, opens the pane, starts the 5-second check, shows the update notice once |
+| `command.run` (`/branchline`) | Answers that command only: opens the pane and reads the repository |
+| `tool.call` (Bash, PowerShell) | After the call, reads the repository again if the command ran `git` |
+| `ui.render` (its pane, the row above the prompt) | Draws them |
+| `ui.close` (its pane) | Notes that the pane was closed, so the row above the prompt offers to open it |
+
+None of them changes or stops anything else: the session, tool-call and
+close hooks pass the event on unchanged, and the command and drawing hooks
+answer only for Branchline's own command, pane and row.
 
 ## Try it
 
@@ -316,7 +339,7 @@ node scripts/check.mjs
 tsc -p .
 ```
 
-`tsc` is TypeScript 5 (`npm install --global typescript@5`).
+`tsc` is TypeScript 5; see [its download page](https://www.typescriptlang.org/download) for how to get it.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for how the code is laid out and how
 to send a change, and [ROADMAP.md](ROADMAP.md) for what is planned and why

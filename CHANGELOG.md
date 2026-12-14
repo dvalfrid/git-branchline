@@ -5,6 +5,14 @@ All notable changes are listed here. Versions follow
 
 ## Unreleased
 
+- The README lists Branchline's hooks and what each does, which `git`
+  commands take a branch name and how, and what it reads of the
+  conversation (only the command text of Bash and PowerShell calls).
+- The contributors' `CLAUDE.md` moved to `.claude/CLAUDE.md`: Claude Code
+  loads it there when you develop Branchline, and the plugin root no longer
+  has a `CLAUDE.md` that is never loaded for users. The docs point to
+  TypeScript's own download page instead of an install command.
+
 ## 0.3.7 (2026-12-14)
 
 - In a narrow pane the graph's text no longer runs together. A row's

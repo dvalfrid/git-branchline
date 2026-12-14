@@ -1,4 +1,7 @@
 .claude-plugin/types/
 node_modules/
-# Local Claude Code files (launch configs, notes); the project shares none.
-.claude/
+# Local Claude Code files (launch configs, notes, worktrees). The project shares
+# only its CLAUDE.md, the starting context for sessions that develop Branchline,
+# kept here rather than at the root, where the plugin directory flags it.
+.claude/*
+!.claude/CLAUDE.md

@@ -55,7 +55,7 @@ git-branchline/
 - **Timer:** `$.clock.every(…)` (stopped on reload).
 - Checks: `claude plugin validate .`, `claude plugin test .`,
   `node scripts/check.mjs` (the read-only rule, argv lists, imports and
-  `.catch`), and `npx -p typescript@5 tsc -p .` once the engine has written
+  `.catch`), and `tsc -p .` (TypeScript 5) once the engine has written
   `.claude-plugin/types/` (see CONTRIBUTING.md). The Checks workflow runs
   all four on Linux and Windows.
 
