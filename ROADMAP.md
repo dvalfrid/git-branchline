@@ -452,3 +452,10 @@ Later work is in the issues.
   slices, so its lanes moved right and the lines did not meet. The graph is
   now drawn at the body's width, down to 200 px. The Branches tab keeps its
   360 px floor: each of its rows is scaled alike, so nothing breaks there.
+- 2026-12-14: with the graph at the pane's width (0.3.6), a narrow pane
+  showed that a row's author and date were always drawn in full, anchored
+  at the right, so they ran over the subject, the pills and even the lanes.
+  `metaChoices` now gives them longest first (author and date, the date,
+  the date without its year, nothing), and a row takes the longest that
+  leaves 12 characters for the subject, shortening again if its pills
+  reach further. The tooltip still has everything.

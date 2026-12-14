@@ -3,7 +3,7 @@ import { expect, test } from 'claude-code/testing'
 import type { Commit } from '../../types'
 import { layoutGraph } from './layout'
 import { compactCommits } from './compact'
-import { MAX_SOURCE, ROW, edgePath, graphPieces, graphSvg, pills, tooltip } from './svg'
+import { MAX_SOURCE, ROW, edgePath, graphPieces, graphSvg, metaChoices, pills, tooltip } from './svg'
 
 const c = (id: string, parents: string, refs = '', subject = id): Commit => ({
   id,
@@ -108,4 +108,34 @@ test('the graph cuts into slices around a row, and an edge runs on through each'
   const padded = graphPieces(commits, layout, commit => commit.id === 'b', 500, { width: 600 }, 5)
   expect(padded[1]!.height).toBe(ROW + 10)
   expect(padded[1]!.source).toContain(`viewBox="0 ${2 * ROW - 5} 500 ${ROW + 10}"`)
+})
+
+test('a narrow row shortens its author and date so no text runs into another', () => {
+  expect(metaChoices({ author: 'Lars', date: '2026-12-03', firstDate: '2026-11-30' })).toEqual([
+    'Lars · 2026-11-30 – 2026-12-03',
+    '2026-11-30 – 2026-12-03',
+    '11-30 – 12-03',
+    '',
+  ])
+  const commits = [c('b', 'a', 'HEAD -> main', 'A subject of some length'), c('a', '')]
+  const layout = layoutGraph(commits, 'b')
+  const metaOf = (width: number) => {
+    const { source } = graphSvg(commits, layout, { width })
+    return [...source.matchAll(/text-anchor="end">([^<]*)</g)].map(m => m[1])
+  }
+  expect(metaOf(720)).toEqual(['Daniel · 2026-11-19', 'Daniel · 2026-11-19'])
+  // The text starts at x 36 and keeps 12 characters for the subject.
+  expect(metaOf(230)).toEqual(['2026-11-19', '2026-11-19'])
+  expect(metaOf(180)).toEqual(['11-19', '11-19'])
+  expect(metaOf(140)).toEqual([])
+  // However narrow, the author and date start right of where the subject ends.
+  for (const width of [140, 180, 230, 260, 720]) {
+    const { source } = graphSvg(commits, layout, { width })
+    for (const row of source.split('<g class="r">').slice(1)) {
+      const subject = row.match(/<text class="(?:fg|dim)" x="([\d.]+)" y="[\d.]+">([^<]*)</)!
+      const end = Number(subject[1]) + subject[2]!.length * 6.6
+      const meta = row.match(/x="([\d.]+)" y="[\d.]+" text-anchor="end">([^<]*)</)
+      if (meta) expect(Number(meta[1]) - meta[2]!.length * 6.6 >= end).toBe(true)
+    }
+  }
 })

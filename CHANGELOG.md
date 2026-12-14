@@ -5,6 +5,11 @@ All notable changes are listed here. Versions follow
 
 ## Unreleased
 
+- In a narrow pane the graph's text no longer runs together. A row's
+  author and date are shortened to fit: the date alone, then the date
+  without its year, then nothing (hover the row for all of it), so they
+  never cover the subject, the pills or the lanes.
+
 ## 0.3.6 (2026-12-14)
 
 - In a narrow pane with folded rows, the graph's lines no longer break and

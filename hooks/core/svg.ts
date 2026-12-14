@@ -196,11 +196,14 @@ const draw = (commits: GraphCommit[], layout: Layout, rows: number, options: Gra
       `<rect class="hit" x="${textX - 4}" y="${row.row * ROW}" width="${width - textX + 4}" height="${ROW}"/>`,
     )
 
-    const dates = commit.firstDate && commit.firstDate !== commit.date ? `${commit.firstDate} – ${commit.date}` : commit.date
-    const meta = `${commit.author} · ${dates}`
-    const metaWidth = meta.length * CHAR
+    // Author and date at the right, shortened where the row is narrow so it
+    // never runs into the subject or the lanes: the tooltip has them in full.
+    const metas = metaChoices(commit)
+    let choice = metas.findIndex(text => textX + SUBJECT_MIN + metaSpace(text) <= width - PAD)
+    if (choice < 0) choice = metas.length - 1
+    let meta = metas[choice]!
     // Pills stop where the subject's minimum room would begin; the rest is counted.
-    const pillLimit = width - PAD - metaWidth - 12 - 8 * CHAR
+    const pillLimit = width - PAD - metaSpace(meta) - 8 * CHAR
 
     let cursor = textX
     const all = pills(commit.refs)
@@ -232,12 +235,12 @@ const draw = (commits: GraphCommit[], layout: Layout, rows: number, options: Gra
       out.push(`<text class="st f${start.color}" x="${cursor + 2}" y="${y + 4}">${esc(label)}</text>`)
       cursor += Math.round(label.length * CHAR * 0.85) + 8
     }
-    const room = Math.floor((width - PAD - metaWidth - 12 - cursor) / CHAR)
-    out.push(
-      `<text class="${commit.count ? 'dim' : 'fg'}" x="${cursor + 2}" y="${y + 4}">${esc(clip(commit.subject, room))}</text>`,
-      `<text class="dim" x="${width - PAD}" y="${y + 4}" text-anchor="end">${esc(meta)}</text>`,
-      '</g>',
-    )
+    // Pills can still reach further than planned: shorten the meta again.
+    while (choice < metas.length - 1 && cursor + metaSpace(meta) > width - PAD) meta = metas[++choice]!
+    const room = Math.floor((width - PAD - metaSpace(meta) - cursor) / CHAR)
+    out.push(`<text class="${commit.count ? 'dim' : 'fg'}" x="${cursor + 2}" y="${y + 4}">${esc(clip(commit.subject, room))}</text>`)
+    if (meta) out.push(`<text class="dim" x="${width - PAD}" y="${y + 4}" text-anchor="end">${esc(meta)}</text>`)
+    out.push('</g>')
   }
   out.push('</svg>')
   return out.join('')
@@ -297,6 +300,24 @@ export const tooltip = (commit: GraphCommit): string => {
 }
 
 export type Pill = { text: string; kind: 'head' | 'branch' | 'remote' | 'both' | 'tag' }
+
+/** Room kept for a row's subject before its author and date are shortened. */
+const SUBJECT_MIN = 12 * CHAR
+
+/**
+ * A row's author and date, longest first: `Lars · 2026-11-01`, the date
+ * alone, the date without its year (`11-01`), and nothing. A folded row's
+ * date is its first and last commit's.
+ */
+export const metaChoices = (commit: Pick<GraphCommit, 'author' | 'date' | 'firstDate'>): string[] => {
+  const span = (from: string | undefined, to: string) => (from && from !== to ? `${from} – ${to}` : to)
+  const dates = span(commit.firstDate, commit.date)
+  const short = span(commit.firstDate?.slice(5), commit.date.slice(5))
+  return [`${commit.author} · ${dates}`, dates, short, '']
+}
+
+/** The width a meta text takes at the right of a row, with the gap before it. */
+const metaSpace = (meta: string): number => (meta ? meta.length * CHAR + 12 : 0)
 
 const pillWidth = (text: string): number => Math.round(text.length * CHAR * 0.92 + 10)
 
