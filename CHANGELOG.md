@@ -5,6 +5,8 @@ All notable changes are listed here. Versions follow
 
 ## Unreleased
 
+## 0.3.6 (2026-12-14)
+
 - In a narrow pane with folded rows, the graph's lines no longer break and
   shift sideways at each **Expand** row. The graph was drawn at least 360 px
   wide and scaled down to fit, and the slices beside a button were scaled
