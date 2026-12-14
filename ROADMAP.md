@@ -532,3 +532,8 @@ Later work is in the issues.
   commits among them; folding keeps its three buttons. A drawn switch in a
   Button that holds a row was refused by this build: a Button holds only
   strings and Text.
+  After review: a toggle is worked out inside the prefs update, so two
+  presses before a redraw both count; the dot is larger only where a label
+  is drawn; "true"/"false" written as text in userConfig are read; and in
+  VS Code, whose font is not measured, the fade before the author and date
+  starts at the layout's wider 6.6 px per character.

@@ -140,16 +140,19 @@ type Prefs = { fold: FoldOption; tagOnly: boolean; show: Shown }
 const isFold = (value: unknown): value is FoldOption => value === 'auto' || value === 'always' || value === 'never'
 /** The userConfig option that gives each part's default. */
 const SHOW_OPTIONS: Record<keyof Shown, string> = { author: 'showAuthor', date: 'showDate', tags: 'showTags', remotes: 'showRemoteBranches' }
+/** A boolean userConfig option, written by hand as "true" or "false" too; else the default. */
+const isOn = (value: unknown, fallback: boolean): boolean =>
+  value === true || value === 'true' ? true : value === false || value === 'false' ? false : fallback
 const prefsOf = (options: PluginOptions, stored: unknown): Prefs => {
   const kept = (stored && typeof stored === 'object' ? stored : {}) as Partial<Record<keyof Prefs, unknown>>
   const keptShow = (kept.show && typeof kept.show === 'object' ? kept.show : {}) as Partial<Record<keyof Shown, unknown>>
   const part = (key: keyof Shown): boolean => {
     const value = keptShow[key]
-    return typeof value === 'boolean' ? value : options[SHOW_OPTIONS[key]] !== false
+    return typeof value === 'boolean' ? value : isOn(options[SHOW_OPTIONS[key]], true)
   }
   return {
     fold: isFold(kept.fold) ? kept.fold : isFold(options.foldQuietStretches) ? options.foldQuietStretches : 'auto',
-    tagOnly: typeof kept.tagOnly === 'boolean' ? kept.tagOnly : options.showTagOnlyCommits === true,
+    tagOnly: typeof kept.tagOnly === 'boolean' ? kept.tagOnly : isOn(options.showTagOnlyCommits, false),
     show: { author: part('author'), date: part('date'), tags: part('tags'), remotes: part('remotes') },
   }
 }
@@ -173,10 +176,16 @@ const loadPrefs = async ($: EngineInterface): Promise<void> => {
  * graphical surface the pane is closed and opened again, which drops it.
  * Settings change seldom; tabs and branch buttons show an Esc hint instead.
  */
-const setPref = async ($: EngineInterface, change: Partial<Prefs>, surface: string): Promise<void> => {
-  const next = { ...(await read($, prefs)), ...change }
-  await update($, prefs, () => next)
-  await $.store.set(PREFS_KEY, next)
+const setPref = async ($: EngineInterface, given: Partial<Prefs> | ((current: Prefs) => Partial<Prefs>), surface: string): Promise<void> => {
+  // A toggle is worked out from what is kept now, inside the update, not
+  // from what was drawn: a second press before the redraw would otherwise
+  // undo the first.
+  let change: Partial<Prefs> = {}
+  await update($, prefs, current => {
+    change = typeof given === 'function' ? given(current) : given
+    return { ...current, ...change }
+  })
+  await $.store.set(PREFS_KEY, await read($, prefs))
   if (change.tagOnly !== undefined) await watch($).check(true)
   if (surface !== 'terminal') {
     await $.ui.close({ id: PANE })
@@ -414,22 +423,22 @@ export const register: Register = (on, given) => {
 
     /**
      * The settings as a list: folding as three choices, and each part of the
-     * graph a row with a switch at its right, the whole row one press.
+     * graph a check box with its name, what it does under it.
      */
     function settingsTab() {
-      const press = (change: Partial<Prefs>) => (pressed: { surface: string }) =>
+      const press = (change: Partial<Prefs> | ((current: Prefs) => Partial<Prefs>)) => (pressed: { surface: string }) =>
         void setPref($, change, pressed.surface).catch(() => undefined)
       // A check box and the setting's name as one press, what it does under it.
-      const toggle = (key: string, title: string, about: string, isOn: boolean, change: Partial<Prefs>) => (
+      const toggle = (key: string, title: string, about: string, checked: boolean, change: (current: Prefs) => Partial<Prefs>) => (
         <Box key={`row-${key}`} flexDirection="column">
-          <Button key={key} plain label={`${isOn ? '☑' : '☐'} ${title}`} onPress={press(change)} />
+          <Button key={key} plain label={`${checked ? '☑' : '☐'} ${title}`} onPress={press(change)} />
           <Box paddingLeft={3}>
             <Text dimColor>{about}</Text>
           </Box>
         </Box>
       )
       const part = (key: keyof Shown, title: string, about: string) =>
-        toggle(`show-${key}`, title, about, chosen.show[key], { show: { ...chosen.show, [key]: !chosen.show[key] } })
+        toggle(`show-${key}`, title, about, chosen.show[key], current => ({ show: { ...current.show, [key]: !current.show[key] } }))
       return (
         <Box flexDirection="column" gap={2}>
           <Box flexDirection="column">
@@ -449,7 +458,7 @@ export const register: Register = (on, given) => {
             {part('date', 'Date', 'When each commit was made, at the right of its row.')}
             {part('tags', 'Tags', 'Tag labels, such as v1.2.0.')}
             {part('remotes', 'Remote branches', 'Labels such as origin/main.')}
-            {toggle('tag-only', 'Tag-only commits', 'Commits that only a tag keeps, on no branch, such as an old release. Reads every ref.', chosen.tagOnly, { tagOnly: !chosen.tagOnly })}
+            {toggle('tag-only', 'Tag-only commits', 'Commits that only a tag keeps, on no branch, such as an old release. Reads every ref.', chosen.tagOnly, current => ({ tagOnly: !current.tagOnly }))}
           </Box>
           <Text dimColor>Hidden parts are still in each row's tooltip. A change here is kept for you between sessions; the plugin's options are the defaults.</Text>
         </Box>
@@ -489,7 +498,9 @@ export const register: Register = (on, given) => {
       const isRun = (commit: GraphCommit) => commit.count !== undefined || commit.unfolded !== undefined
       // fill: the graph is as wide as the pane, its right column held to the
       // right edge; `width`, an estimate kept on the narrow side, lays out the rest.
-      const options = { headId, width, owners, show: chosen.show, chips: true, fill: true, reach: Math.round(bodyWidth(e.props.bodyColumns) * GRAPH_REACH) }
+      // VS Code's font is not measured: its author and date are taken as
+      // wide as the layout's estimate, so the fade starts early enough.
+      const options = { headId, width, owners, show: chosen.show, metaChar: e.surface === 'vscode' ? 6.6 : undefined, chips: true, fill: true, reach: Math.round(bodyWidth(e.props.bodyColumns) * GRAPH_REACH) }
       const whole = graphSvg(rows, layout, options)
       const runs = layout.rows.slice(0, whole.rows).flatMap((row, index) => (isRun(rows[row.row]!) ? [{ commit: rows[row.row]!, index }] : []))
       if (runs.length === 0) return <Svg source={whole.source} alt={whole.alt} height={whole.height} isInteractive />

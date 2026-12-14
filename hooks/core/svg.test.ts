@@ -46,6 +46,11 @@ test('a row shows only the author and date chosen, and the tooltip keeps both', 
   expect(source.includes('text-anchor="end"')).toBe(false)
   expect(source.includes('>v1<')).toBe(false)
   expect(source.includes('Daniel: Subject')).toBe(true)
+  // A commit whose only label is hidden gets the plain dot.
+  const tagged = [c('b', 'a', 'tag: v1'), c('a', '')]
+  const dot = (show: typeof all) => graphSvg(tagged, layoutGraph(tagged, 'b'), { show }).source.match(/<circle class="f\d+" cx="[\d.]+" cy="12" r="(\d+)"/)![1]
+  expect(dot(all)).toBe('5')
+  expect(dot({ ...all, tags: false })).toBe('4')
 })
 
 test('edge paths: straight, bend at the parent, bend at the child, open', () => {

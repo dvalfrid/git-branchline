@@ -339,6 +339,18 @@ test('the terminal gets a text graph with git-style decorations', async ($, on) 
   await ui.unmount()
 })
 
+test('the terminal leaves out the parts of a row the settings hide', async ($, on) => {
+  on('command.register', () => ({ value: { command: 'branchline' } }))
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('process.run', (_, e) => ({ value: fakeGit(e.argv) }))
+  const show = { author: false, date: true, tags: false, remotes: false }
+  storeIn(on, new Map<string, unknown>([['prefs', { fold: 'auto', tagOnly: false, show }]]))
+  await $.command.run(BRANCHLINE)
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  expect((await ui.find({ type: 'Text', text: /Add pane/ }))?.text).toBe('◉ (HEAD → main) Add pane  2026-11-18')
+  await ui.unmount()
+})
+
 /** The demo repo plus two merged local branches; `git branch -d` refuses `done2`. */
 const withMerged = (deleted: string[]) => (argv: readonly string[]) => {
   const args = argv.join(' ')
@@ -589,10 +601,10 @@ test('the settings changed in the pane are kept for later sessions', async ($, o
   expect((await ui.find({ key: 'fold-auto' }))?.props.variant).toBe('primary')
   await ui.press({ key: 'fold-never' })
   await ui.press({ key: 'tag-only' })
-  // Each part of a row is a check box of its own.
+  // Each part of a row is a check box of its own; two presses before a
+  // redraw both count.
   expect((await ui.find({ key: 'show-author' }))?.props.label).toBe('☑ Author')
-  await ui.press({ key: 'show-author' })
-  await ui.press({ key: 'show-remotes' })
+  await Promise.all([ui.press({ key: 'show-author' }), ui.press({ key: 'show-remotes' })])
   await settle()
   expect(kept.get('prefs')).toEqual({
     fold: 'never',

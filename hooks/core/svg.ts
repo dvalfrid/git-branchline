@@ -78,6 +78,8 @@ export type GraphOptions = {
   reach?: number
   /** Which parts of a row are drawn; all of them when absent. The tooltip keeps everything. */
   show?: Shown
+  /** With fill: the author and date's drawn character width, where the fade before them starts. */
+  metaChar?: number
 }
 
 /** The parts of a graph row a person can hide: the subject and the lanes always show. */
@@ -208,7 +210,9 @@ const draw = (commits: GraphCommit[], layout: Layout, rows: number, options: Gra
       const side = RADIUS * 2 + 2
       part(key).dots.push(`<rect class="f${c}" x="${x - side / 2}" y="${y - side / 2}" width="${side}" height="${side}" rx="2"/>`)
     } else {
-      part(key).dots.push(`<circle class="f${c}" cx="${x}" cy="${y}" r="${commit.refs.length > 0 ? RADIUS + 1 : RADIUS}"/>`)
+      // Larger where the row has a label drawn: a hidden tag or remote is none.
+      const isLabelled = pills(commit.refs, options.show).length > 0
+      part(key).dots.push(`<circle class="f${c}" cx="${x}" cy="${y}" r="${isLabelled ? RADIUS + 1 : RADIUS}"/>`)
     }
   }
   out.push('<g class="bs">')
@@ -307,7 +311,7 @@ const draw = (commits: GraphCommit[], layout: Layout, rows: number, options: Gra
       out.push('</g>')
       // The meta's left edge, at its drawn character width; the row's text
       // fades out over the 10 px before a 6 px gap.
-      const metaLeft = width - PAD - meta.length * META_CHAR
+      const metaLeft = width - PAD - meta.length * (options.metaChar ?? META_CHAR)
       hides.push(
         `<rect x="${atRight(metaLeft - 16)}" y="${row.row * ROW}" width="10" height="${ROW}" fill="url(#fade)"/>`,
         `<rect x="${atRight(metaLeft - 6)}" y="${row.row * ROW}" width="${fullWidth}" height="${ROW}" fill="#000"/>`,
