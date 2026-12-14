@@ -10,7 +10,10 @@ All notable changes are listed here. Versions follow
   break at a folded row, at any pane width (#14).
 - Hovering a commit or a folded row in the graph shows a card drawn in the
   graph, its lines broken to the pane's width, instead of the app's tooltip,
-  which put every line on one and grew as wide as all of it (#15).
+  which put every line on one and grew as wide as all of it (#15). A row
+  with no room for the whole card gets a card of one line over itself.
+- The website and README show the Expand chips and the hover card in new
+  screenshots.
 
 ## 0.3.9 (2026-12-14)
 

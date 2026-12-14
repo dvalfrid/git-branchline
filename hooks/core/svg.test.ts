@@ -3,7 +3,7 @@ import { expect, test } from 'claude-code/testing'
 import type { Commit } from '../../types'
 import { layoutGraph } from './layout'
 import { compactCommits } from './compact'
-import { MAX_SOURCE, ROW, edgePath, graphPieces, graphSvg, metaChoices, pills, tooltip, wrap } from './svg'
+import { MAX_SOURCE, ROW, edgePath, graphBand, graphSvg, metaChoices, pills, tooltip, wrap } from './svg'
 
 const c = (id: string, parents: string, refs = '', subject = id): Commit => ({
   id,
@@ -79,10 +79,12 @@ test('hovering a row shows its commit, and a folded row lists its commits', () =
   expect(source).toContain('<g class="tip t0">')
   expect(source).toContain('svg:has(.r0:hover) .t0')
   expect(source).not.toContain('<g class="r r0"><title>')
-  // The folded row's list has no room in a drawing three rows high: no
-  // card, and the app's tooltip instead.
-  expect(source).not.toContain('<g class="tip t1">')
-  expect(source).toContain('<g class="r r1"><title>')
+  // The folded row's list has no room in a drawing three rows high: a card
+  // of one line over the row itself, and never the app's tooltip.
+  const one = source.match(/<g class="tip t1">.*?<\/g>/)![0]
+  expect((one.match(/class="tt"/g) ?? []).length).toBe(1)
+  expect(one).toContain('4 commits')
+  expect(source).not.toContain('<title>4 commits')
   expect(source).toContain('HEAD -&gt; main')
 
   // A long subject breaks inside the card, which stays inside the drawing.
@@ -102,28 +104,16 @@ test('pills that would run into the author and date are counted instead', () => 
   expect(source).toMatch(/>\+\d+</)
 })
 
-test('the graph cuts into slices around a row, and an edge runs on through each', () => {
+test('a band of the graph draws only its rows, clipped, and shows the part asked for', () => {
   const commits = [c('d', 'c'), c('c', 'b'), c('b', 'a'), c('a', '')]
   const layout = layoutGraph(commits, 'd')
-  const pieces = graphPieces(commits, layout, commit => commit.id === 'b', 500, { width: 600 })
-  expect(pieces.map(piece => [piece.start, piece.end, piece.width, piece.height])).toEqual([
-    [0, 2, 600, 2 * ROW],
-    [2, 3, 600, ROW],
-    [3, 4, 600, ROW],
-  ])
-  // Each slice is as wide as the whole, so the pane scales them alike, and
-  // shows its own rows of the whole drawing.
-  expect(pieces[1]!.source).toContain(`viewBox="0 ${2 * ROW} 600 ${ROW}"`)
-  // The edge c → b crosses the first two slices, a → nothing only the last's dot.
-  expect(pieces[0]!.source).toContain('M20 36L20 60')
-  expect(pieces[1]!.source).toContain('M20 36L20 60')
-  expect(pieces[1]!.source).not.toContain('>d<')
-  expect(pieces[1]!.source).toContain('>b<')
-
-  // With padding, the cut row's slice reaches into the rows around it.
-  const padded = graphPieces(commits, layout, commit => commit.id === 'b', 500, { width: 600 }, 5)
-  expect(padded[1]!.height).toBe(ROW + 10)
-  expect(padded[1]!.source).toContain(`viewBox="0 ${2 * ROW - 5} 600 ${ROW + 10}"`)
+  const source = graphBand(commits, layout, 4, { width: 600 }, { top: 2 * ROW, bottom: 4 * ROW }, { top: 2 * ROW, height: 2 * ROW })
+  expect(source).toContain(`viewBox="0 ${2 * ROW} 600 ${2 * ROW}"`)
+  expect(source).toContain(`<rect x="0" y="${2 * ROW}" width="600" height="${2 * ROW}"/>`)
+  // Rows b and a, not d and c; the edge from c into b still runs into the band.
+  expect(source).toContain('>b<')
+  expect(source).not.toContain('>d<')
+  expect(source).toContain('M20 36L20 60')
 })
 
 test('a narrow row shortens its author and date so no text runs into another', () => {

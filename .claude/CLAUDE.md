@@ -94,6 +94,21 @@ change lanes. Commits are colored by the branch that owns them
 becomes one row ("12 commits (Lars, Linda, …)"), drawn as a square. It
 happens only when the graph does not fit the pane, unless the
 `foldQuietStretches` setting (`userConfig`) says `always` or `never`.
+An **Expand** chip on a folded row shows that stretch, and **Fold** on its
+newest commit folds it again.
+
+**Pressing and hovering in the graph** (the desktop app, measured; see
+ROADMAP #14 and #15): a press never lands in an `Svg`, and the app adds
+space above any Box that holds a Button, so nothing sits between parts of
+the graph. Expand and Fold are drawn in the SVG, with an invisible Button
+floating (`position="absolute"`) over each chip; each float draws the
+graph itself from its chip down to the next (`graphBand`), so every row is
+drawn once, where the pointer is. A `<title>`'s lines are joined into one
+by the app, so each row's tooltip is a card drawn in the SVG, shown with
+CSS `:has(:hover)`. The graph is drawn a little narrower than the pane and
+with `preserveAspectRatio="none"`, so it is never made shorter and the
+floats stay on their chips.
+
 
 **Per surface:**
 - `desktop`/`vscode`: an `Svg` element for the graph (source up to 131,072

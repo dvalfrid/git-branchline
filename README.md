@@ -16,9 +16,10 @@ Git client.
 ## Features
 
 - **Graph tab**: the commit graph, colored by branch, with ref pills, `HEAD`
-  marked and hover tooltips. Long quiet stretches fold into one row when the
-  graph does not fit; **Expand** beside a folded row shows its commits, and
-  **Fold** folds them again. Commits only a tag keeps are hidden; two check
+  marked, and a card on hover with the commit, its refs and a folded row's
+  commits, its lines broken to fit the pane. Long quiet stretches fold into
+  one row when the graph does not fit; **Expand**, a small chip on a folded
+  row, shows its commits, and **Fold** folds them again. Commits only a tag keeps are hidden; two check
   boxes change both (see Settings).
 - **Branches tab**: branches grouped as Active, Local and remote, Remote only
   and Old local, with age, ahead/behind bars and status, the first 30 of a
@@ -30,6 +31,8 @@ Git client.
 - `/branchline` opens the pane and reads the repository again.
 
 <img src="docs/screenshot-graph.png" width="420" alt="The Graph tab in the Claude desktop app: a repository with several branches, release tags and folded stretches"> <img src="docs/screenshot-branches.png" width="420" alt="The Branches tab: active branches with HEAD marked, how far each is behind and ahead of main, and branches that are only on the remote">
+
+<img src="docs/screenshot-tooltip.png" width="420" alt="Hovering the HEAD row: a card with the commit's id, date, author and full message, and its refs"> <img src="docs/screenshot-expand-fold.png" width="420" alt="A folded row of four commits with its Expand chip, and the same stretch expanded, with Fold on its newest commit">
 
 Branchline only reads the repository. The one exception: it can delete a
 **merged local** branch with `git branch -d` (which refuses unmerged work),
@@ -315,8 +318,8 @@ over them:
 
 Unchecked, **Fold quiet stretches** never folds; checked, it folds when the
 graph does not fit (`auto`), or always if the default says `always`. A
-folded row lists its commits when you hover it, and **Expand** beside it
-shows them in the graph.
+folded row lists its commits when you hover it, and **Expand** on it shows
+them in the graph.
 
 ## Develop
 

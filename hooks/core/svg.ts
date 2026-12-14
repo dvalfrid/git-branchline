@@ -32,7 +32,7 @@ const STYLE = [
   '.hit{fill:transparent}.r:hover .hit{fill:#88878026}',
   '.hl{fill:none;stroke:transparent;stroke-width:10}.b{transition:opacity .12s}.bs:hover .b{opacity:.25}.bs .b:hover{opacity:1}',
   '.st{font-size:10.5px;font-style:italic}',
-  '.tip{display:none}.tb{fill:#ffffff;stroke:#b4b2a9}.tt{fill:#2c2c2a;font-size:11px}',
+  '.tip{display:none;pointer-events:none}.tb{fill:#ffffff;stroke:#b4b2a9}.tt{fill:#2c2c2a;font-size:11px}',
   '.chip{fill:#378ADD26;stroke:#378ADD}.ct{fill:#378ADD;font-weight:600;font-size:10.5px}',
   ...LANE_COLORS.map((color, i) => `.s${i}{stroke:${color}}.f${i}{fill:${color}}`),
   '@media (prefers-color-scheme:dark){',
@@ -52,8 +52,6 @@ export type GraphOptions = {
   headId?: string
   maxRows?: number
   width?: number
-  /** The drawing's own width, when wider than the room its text is laid out in. */
-  canvas?: number
   /**
    * Draw Expand on a folded row and Fold on an expanded one's newest commit,
    * as a chip at the row's right end, its text kept clear of it.
@@ -115,49 +113,8 @@ const laneX = (lane: number) => PAD + lane * LANE + LANE / 2
 const rowY = (row: number) => row * ROW + ROW / 2
 const color = (lane: number) => lane % LANE_COLORS.length
 
-/** A horizontal slice of the graph: rows `start` to `end` (exclusive), at the width given. */
-export type Piece = { source: string; alt: string; start: number; end: number; width: number; height: number }
-
-/**
- * The graph cut into slices so a row can have a button beside it: a slice
- * of its own for each row `isCut` picks, drawn `cutWidth` wide, and one for
- * each stretch between them. Each slice draws the edges that cross it, cut
- * off at its edges, so the lines run on from one slice into the next. Rows
- * as many as `graphSvg` draws. A cut row's slice reaches `cutPad` pixels
- * further up and down, showing only lines there, so it is as tall as the
- * button beside it and the lines meet the slices above and below.
- */
-export const graphPieces = (
-  commits: GraphCommit[],
-  layout: Layout,
-  isCut: (commit: GraphCommit) => boolean,
-  cutWidth: number,
-  options: GraphOptions = {},
-  cutPad = 0,
-): Piece[] => {
-  const whole = graphSvg(commits, layout, options)
-  const rows = whole.rows
-  const width = options.width ?? WIDTH
-  const pieces: Piece[] = []
-  const add = (start: number, end: number, w: number, alt: string, pad = 0) =>
-    // Every slice is as wide as the whole, its text in w: the pane scales them
-    // alike, so their rows stay the same height and their lines meet.
-    pieces.push({ source: draw(commits, layout, rows, { ...options, width: w, canvas: width }, start, end, pad), alt, start, end, width, height: (end - start) * ROW + 2 * pad })
-  let start = 0
-  for (let row = 0; row < rows; row++) {
-    const commit = commits[layout.rows[row]!.row]!
-    if (!isCut(commit)) continue
-    if (row > start) add(start, row, width, start === 0 ? whole.alt : `Commit graph, rows ${start + 1} to ${row}.`)
-    add(row, row + 1, cutWidth, `${commit.subject} (${commit.author}).`, cutPad)
-    start = row + 1
-  }
-  if (rows > start) add(start, rows, width, start === 0 ? whole.alt : `Commit graph, rows ${start + 1} to ${rows}.`)
-  return pieces
-}
-
 const draw = (commits: GraphCommit[], layout: Layout, rows: number, options: GraphOptions, start = 0, end = rows, pad = 0): string => {
   const width = options.width ?? WIDTH
-  const canvas = options.canvas ?? width
   const fullWidth = width
   const height = Math.max(rows, 1) * ROW
   const top = start * ROW - pad
@@ -184,12 +141,12 @@ const draw = (commits: GraphCommit[], layout: Layout, rows: number, options: Gra
     // "none": where the pane is narrower than the drawing, it is narrowed but
     // never made shorter, so its rows keep their height and the buttons laid
     // over it, counted in rows, stay on their chips on every screen.
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${canvas}" height="${viewHeight}" viewBox="0 ${viewTop} ${canvas} ${viewHeight}" preserveAspectRatio="none">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${viewHeight}" viewBox="0 ${viewTop} ${width} ${viewHeight}" preserveAspectRatio="none">`,
     `<style>${STYLE}</style>`,
   )
   if (band) {
     out.push(
-      `<defs><clipPath id="band"><rect x="0" y="${band.top}" width="${canvas}" height="${band.bottom - band.top}"/></clipPath></defs>`,
+      `<defs><clipPath id="band"><rect x="0" y="${band.top}" width="${width}" height="${band.bottom - band.top}"/></clipPath></defs>`,
       '<g clip-path="url(#band)">',
     )
   }
@@ -259,11 +216,11 @@ const draw = (commits: GraphCommit[], layout: Layout, rows: number, options: Gra
     // The row's hover area starts at the text, leaving the lanes to the branches.
     // The row's own tooltip, drawn at the end so it lies over every row: the
     // app's tooltip for a <title> joins its lines into one, as wide as it gets.
-    // Where the drawing is too short for all of it, the app's tooltip too.
+    // Where the drawing has no room for a card, the app's tooltip instead.
     const tip = tipCard(tooltip(commit), row.row, textX, width, band?.top ?? top, band ? band.bottom - band.top : shown)
     tips.push(tip)
     out.push(
-      `<g class="r r${row.row}">${tip.isCut ? `<title>${esc(tooltip(commit))}</title>` : ''}`,
+      `<g class="r r${row.row}">${tip.source ? '' : `<title>${esc(tooltip(commit))}</title>`}`,
       `<rect class="hit" x="${textX - 4}" y="${row.row * ROW}" width="${width - textX + 4}" height="${ROW}"/>`,
     )
 
@@ -343,8 +300,19 @@ const tipCard = (text: string, row: number, left: number, width: number, top: nu
   const above = row * ROW - top
   const room = Math.floor((Math.max(below, above) - 2 * TIP_PAD - 2) / TIP_LINE)
   const isCut = lines.length > Math.max(1, room)
-  // No room for two lines: no card, the row keeps the app's tooltip.
-  if (room < 2 && isCut) return { row, isCut, source: '' }
+  // No room for two lines: a card of one line over the row itself, its
+  // first line cut to fit, so the row still has a card of its own.
+  if (room < 2 && isCut) {
+    const first = text.split('\n')[0]!
+    const line = first.length > columns ? `${first.slice(0, columns - 1)}…` : first
+    const w = Math.min(widest, Math.ceil(line.length * TIP_CHAR + 2 * TIP_PAD))
+    const y = row * ROW + 1
+    return {
+      row,
+      isCut,
+      source: `<g class="tip t${row}"><rect class="tb" x="${left}" y="${y}" width="${w}" height="${ROW - 2}" rx="6"/><text class="tt" x="${left + TIP_PAD}" y="${y + 15}" xml:space="preserve">${esc(line)}</text></g>`,
+    }
+  }
   if (isCut) lines = [...lines.slice(0, Math.max(1, room) - 1), '…']
   const height = lines.length * TIP_LINE + 2 * TIP_PAD
   const y = below >= height + 2 || below >= above ? (row + 1) * ROW + 1 : row * ROW - height - 1
@@ -405,15 +373,13 @@ export const TOOLTIP_LINES = 30
 export const tooltip = (commit: GraphCommit): string => {
   const line = (c: { id: string; date: string; author: string; subject: string }) =>
     `${c.id}  ${c.date}  ${c.author}: ${c.subject}`
-  if (!commit.members) return [line(commit), ...commit.refs.map(ref => `  ${ref}`)].map(text => wrap(text)).join('\n')
+  if (!commit.members) return [line(commit), ...commit.refs.map(ref => `  ${ref}`)].join('\n')
   const shown = commit.members.slice(0, TOOLTIP_LINES).map(line)
   const rest = commit.members.length - shown.length
-  return [`${commit.members.length} commits (Expand shows them in the graph)`, ...shown, ...(rest > 0 ? [`… and ${rest} more`] : [])]
-    .map(text => wrap(text))
-    .join('\n')
+  return [`${commit.members.length} commits (Expand shows them in the graph)`, ...shown, ...(rest > 0 ? [`… and ${rest} more`] : [])].join('\n')
 }
 
-/** Characters on a tooltip line before it breaks: the app's tooltip grows as wide as its longest line. */
+/** Characters on a tooltip card's line before it breaks, where the card has room. */
 const TOOLTIP_WIDTH = 72
 
 /**
