@@ -88,6 +88,8 @@ const fullGroups = atom({ plugin: 'git-branchline', key: 'fullGroups' } as const
 const GROUP_LIMIT = 30
 /** The text of the invisible button over a chip drawn in the graph: the app draws "transparent" as plain text. */
 const INVISIBLE = '#00000000'
+/** The height of a chip drawn in the graph, in CSS pixels. */
+const CHIP_HEIGHT = 16
 
 /**
  * Pixels per pane cell on the desktop app, measured: a pane 76 cells wide
@@ -445,7 +447,9 @@ export const register: Register = (on, given) => {
           {drawing}
           {runs.map(({ commit, index }) => {
             const isFolded = commit.count !== undefined
-            const below = (graph.rows - index - 1) * ROW
+            // The rows below, and half the gap under the chip (16 px high, centred
+            // in its row): the button is a little taller than the chip, measured.
+            const below = (graph.rows - index - 1) * ROW + (ROW - CHIP_HEIGHT) / 4
             return (
               <Box key={`run-${commit.id}`} position="absolute" bottom={0} left={0} right={0} flexDirection="column">
                 {/* Held from the graph's left edge by a spacer as wide as the
