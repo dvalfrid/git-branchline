@@ -26,8 +26,9 @@ Steps 1–9 are done and 0.3.5 is released. Toward 1.0:
 - [x] A real screenshot of the pane for the README, the website and the
       plugin directory (`docs/screenshot-graph.png`,
       `docs/screenshot-branches.png`, taken on a larger repository).
-- [ ] Submit to the plugin directory. Code By AB is Verified since
-      2026-12-01 (below), so 0.3.5 is to be submitted.
+- [ ] Submit to the plugin directory. 0.3.5 was submitted; the review
+      asked for a README section on turning the mod off (2026-12-14,
+      below), so the next release is submitted in its place.
 - [x] The first release from the Release workflow: 0.3.0.
 
 Anything new starts as an issue.
@@ -433,3 +434,21 @@ Later work is in the issues.
 - 2026-12-01: Code By AB is Verified. The request (CASE-9B90FE34) closed
   by itself as "made Verified another way". The directory submission can go
   ahead, with 0.3.5 so that it carries Expand and fold.
+- 2026-12-14: the directory review of 0.3.5 was appealed over the author
+  name (CASE-E6CC7CCF, 2026-12-04). Anthropic answered that "Code By AB" is
+  fine, and asked for one change: since a mod starts working as soon as it
+  is installed, the README must say how to turn it off and on, which
+  programs it runs, and what it sends and where. The README has a "Turn it
+  off or on" section (`claude plugin disable` / `enable`) and "What it runs,
+  reads and sends" now says when `git` runs and what is kept on the
+  machine. The root `CLAUDE.md` is not loaded for users, as the review
+  noted; it is the starting context for sessions that develop Branchline,
+  and holds nothing a user needs, so it stays and no skill is added. The
+  next release goes to the directory, and the appeal moves to it.
+- 2026-12-14: a narrow pane broke the sliced graph from 0.3.5. The graph
+  was drawn at least 360 px wide; in a narrower pane the desktop app scales
+  an Svg down to its slot, and a slice beside its Expand button (width less
+  84 px, in a row with the button) was scaled less than the full-width
+  slices, so its lanes moved right and the lines did not meet. The graph is
+  now drawn at the body's width, down to 200 px. The Branches tab keeps its
+  360 px floor: each of its rows is scaled alike, so nothing breaks there.

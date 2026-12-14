@@ -5,9 +5,18 @@ All notable changes are listed here. Versions follow
 
 ## Unreleased
 
+- In a narrow pane with folded rows, the graph's lines no longer break and
+  shift sideways at each **Expand** row. The graph was drawn at least 360 px
+  wide and scaled down to fit, and the slices beside a button were scaled
+  less than the rest. It is now drawn at the pane's own width, down to
+  200 px.
+
 - A privacy policy on the website (Branchline collects and sends nothing),
   linked from `plugin.json` for the plugin directory, and the README says
   what Branchline runs and reads.
+- The README says how to turn Branchline off and on again without
+  uninstalling it, when it runs `git`, what it keeps on your machine, and
+  that it sends nothing anywhere.
 
 ## 0.3.5 (2026-12-03)
 

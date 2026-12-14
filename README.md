@@ -37,16 +37,25 @@ after two presses. Anything else that changes the repository, such as
 `git branch -D` or deleting a branch on a remote, is handed to Claude as a
 prompt for you to send, and runs with Claude's usual permission prompts.
 
-### What it runs and reads
+### What it runs, reads and sends
 
-- **One program, `git`.** Branchline runs `git -C <repository> …` as a list
-  of arguments, never through a shell. Some arguments come from the
+- **One program, `git`.** Branchline runs `git` in the session's repository,
+  as a list of arguments, never through a shell. Some arguments come from the
   repository itself, such as a branch name to read or delete, so they are
   not all fixed text. It never runs `git fetch`, `pull` or `push`.
+- **When it runs.** At the start of each session, then every 5 seconds a
+  cheap check of the refs and `HEAD` (`git for-each-ref`, `git rev-parse`),
+  and the full read (`git log`, `git for-each-ref`) only when that check sees
+  a change. Also after Claude runs `git`, and when you use the pane or
+  `/branchline`.
 - **One file of its own.** It reads its own `plugin.json` to know its
   version, for the notice after an update.
+- **Two values kept on your machine.** Your two settings from the pane, and
+  the version last run, in Claude Code's own store for plugins.
 - **Nothing leaves your machine.** Branchline makes no network calls and
-  sends nothing anywhere.
+  sends nothing anywhere: not to Code By AB, not to Anthropic, not to
+  anyone else. What it shows in the pane is drawn by Claude Code on your
+  computer and is not added to the conversation with Claude.
 - **A hook on Claude's tool calls.** After a Bash or PowerShell command has
   run, Branchline looks at whether it ran `git`, and if so reads the
   repository again. It does not change the call, and it keeps nothing of it.
@@ -121,6 +130,34 @@ and the pane does not load (see the [FAQ](#faq)). The tests pass from 2.1.284;
 it is tried by hand with 2.1.326 and later, in the desktop app and the
 terminal. The mod API also changes between versions: if a newer Claude Code
 breaks Branchline, say so in an issue.
+
+### Turn it off or on
+
+Branchline is a mod: it starts working as soon as it is installed. In every
+session it opens its pane, adds a row above the prompt and checks the
+repository every 5 seconds (see [What it runs, reads and
+sends](#what-it-runs-reads-and-sends)). Closing the pane only hides it for
+that session.
+
+To turn it off without uninstalling it:
+
+```
+claude plugin disable git-branchline@git-branchline
+```
+
+and to turn it on again:
+
+```
+claude plugin enable git-branchline@git-branchline
+```
+
+In a Claude Code session in a terminal you can also run `/plugin` and
+disable or enable Branchline in its list of installed plugins. The change
+applies to new sessions, and to a running one after `/reload-plugins`; in
+the desktop app, start a new session. Add `--scope project` or
+`--scope local` if you installed it for a project rather than for yourself.
+Turned off, it runs nothing and shows nothing; your settings are kept for
+when you turn it on again.
 
 ### Update and uninstall
 
