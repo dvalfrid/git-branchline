@@ -36,6 +36,10 @@ Then `tsc -p .` type-checks the code, tests included. It is TypeScript 5; see
 
 ## Making a change
 
+Every fix and every new feature starts as an issue: what is wrong or
+wanted, and later the cause and the fix. The commit that does the work says
+`Fixes #N` (or `Closes #N`), so the issue closes when it lands on `main`.
+
 1. Keep pure logic in `hooks/core/` (no `$`), with tests beside it
    (`*.test.ts`). `hooks/repo.ts` runs Git, `hooks/register.tsx` wires the
    hooks and draws the pane.

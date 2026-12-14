@@ -118,6 +118,13 @@ teal `#1D9E75`, coral `#D85A30`, purple `#7F77DD`, pink `#D4537E`, blue `#378ADD
 
 ## Conventions
 
+- **Every fix and every new feature has a GitHub issue**, opened before the
+  work starts (`bug`, `enhancement` or `documentation` label): what is wrong
+  or wanted, the cause once known, and the fix. The commit that does the
+  work says `Fixes #N` (or `Closes #N`), so the issue closes when it lands on
+  `main`. If work went in without one, open it afterwards with the commit
+  and release, and close it. Ask before opening issues: the repository is
+  public.
 - English in code, identifiers and documentation.
 - No npm dependencies in the mod (the module has no Node anyway). Tests run
   with `claude plugin test`.
