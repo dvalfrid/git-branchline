@@ -33,7 +33,7 @@
   "description": "A Claude Code plugin that shows your repository's live Git history in a pane beside the chat: branches, tags, HEAD and how each branch stands against main.",
   "url": "https://git-branchline.codeby.se/",
   "image": "https://git-branchline.codeby.se/screenshot-graph.png",
-  "screenshot": ["https://git-branchline.codeby.se/screenshot-graph.png", "https://git-branchline.codeby.se/screenshot-branches.png", "https://git-branchline.codeby.se/screenshot-tooltip.png", "https://git-branchline.codeby.se/screenshot-expand.png", "https://git-branchline.codeby.se/screenshot-fold.png"],
+  "screenshot": ["https://git-branchline.codeby.se/screenshot-graph.png", "https://git-branchline.codeby.se/screenshot-branches.png", "https://git-branchline.codeby.se/screenshot-tooltip.png", "https://git-branchline.codeby.se/screenshot-expand.png", "https://git-branchline.codeby.se/screenshot-fold.png", "https://git-branchline.codeby.se/screenshot-settings.png"],
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "Windows, macOS, Linux",
   "license": "https://opensource.org/licenses/MIT",
@@ -81,11 +81,14 @@ button.copy:hover{background:#fff}
 .tour .row:nth-child(even) .text{order:-1}
 .tour img{display:block;width:100%;max-width:520px;height:auto;margin:0 auto;border:1px solid var(--line);border-radius:12px;box-shadow:0 20px 50px #0007}
 .tour .pair{display:grid;gap:28px}
+.tour .row.wide{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+.tour .row.wide:nth-child(even){grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+.tour .wide img{max-width:780px}
 .tour h3{font-size:22px;margin:0 0 10px;letter-spacing:-.01em}
 .tour p{margin:0 0 12px;color:var(--dim)}
 .tour ul{margin:0;padding-left:20px;color:var(--dim)}
 .tour li{margin:4px 0}
-@media (max-width:760px){.tour .row{grid-template-columns:minmax(0,1fr);gap:20px}.tour .row:nth-child(even) .text{order:0}}
+@media (max-width:760px){.tour .row,.tour .row.wide,.tour .row.wide:nth-child(even){grid-template-columns:minmax(0,1fr);gap:20px}.tour .row:nth-child(even) .text{order:0}}
 section{padding:72px 0 0}
 h2{font-size:30px;margin:0 0 8px;letter-spacing:-.01em}
 .sub{color:var(--dim);margin:0 0 28px}
@@ -161,8 +164,8 @@ footer a{color:var(--dim)}
     <h2>A closer look</h2>
     <p class="sub">The pane in the Claude desktop app, on real repositories.</p>
     <div class="tour">
-      <div class="row">
-        <img src="screenshot-graph.png" width="515" height="892" loading="lazy" alt="The Graph tab of a repository with several branches, release tags and folded stretches, each with an Expand chip">
+      <div class="row wide">
+        <img src="screenshot-graph.png" width="770" height="620" loading="lazy" alt="The Graph tab of a repository with several branches, release tags and folded stretches, each with an Expand chip">
         <div class="text">
           <h3>The whole history at a glance</h3>
           <p>The Graph tab draws every commit as a row, newest first, with each branch in its own color, so you see at once where work branched off and where it came back.</p>
@@ -173,8 +176,8 @@ footer a{color:var(--dim)}
           </ul>
         </div>
       </div>
-      <div class="row">
-        <img src="screenshot-tooltip.png" width="548" height="438" loading="lazy" alt="Hovering the HEAD row: a card with the commit's id, date, author and full message, and its refs">
+      <div class="row wide">
+        <img src="screenshot-tooltip.png" width="770" height="340" loading="lazy" alt="Hovering the HEAD row: a card with the commit's id, date, author and full message, and its refs">
         <div class="text">
           <h3>Hover for the details</h3>
           <p>A row shows as much as fits. Rest the pointer on it and a card gives the rest: the commit's id, date, author and whole message, and every branch and tag on it.</p>
@@ -183,8 +186,8 @@ footer a{color:var(--dim)}
       </div>
       <div class="row">
         <div class="pair">
-          <img src="screenshot-expand.png" width="561" height="330" loading="lazy" alt="A folded row of four commits with its Expand chip">
-          <img src="screenshot-fold.png" width="561" height="403" loading="lazy" alt="The same stretch expanded, its four commits in the graph and Fold on the newest">
+          <img src="screenshot-expand.png" width="512" height="396" loading="lazy" alt="A folded row of seven commits on a branch, with its Expand chip">
+          <img src="screenshot-fold.png" width="492" height="536" loading="lazy" alt="The same stretch expanded, its seven commits in the graph and Fold on the newest">
         </div>
         <div class="text">
           <h3>Open one stretch</h3>
@@ -193,7 +196,7 @@ footer a{color:var(--dim)}
         </div>
       </div>
       <div class="row">
-        <img src="screenshot-branches.png" width="709" height="418" loading="lazy" alt="The Branches tab: active branches with HEAD marked, how far each is behind and ahead of main, and branches that are only on the remote">
+        <img src="screenshot-branches.png" width="513" height="343" loading="lazy" alt="The Branches tab: active branches with HEAD marked, how far each is behind and ahead of main, and branches that are only on the remote">
         <div class="text">
           <h3>Every branch, and how it stands</h3>
           <p>The Branches tab lists them in groups: active, local and remote, only on the remote, and old local branches.</p>
@@ -201,6 +204,18 @@ footer a{color:var(--dim)}
             <li>Bars show how far each is behind and ahead of <code>main</code>.</li>
             <li>Open one to see its commits and most changed files, or ask Claude about it.</li>
             <li>Clean up merged local branches with two presses.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="row">
+        <img src="screenshot-settings.png" width="506" height="416" loading="lazy" alt="The settings behind the gear: Fold quiet stretches as Auto, Always or Never, and Show tag-only commits as Hide or Show">
+        <div class="text">
+          <h3>Settings behind the gear</h3>
+          <p>The gear at the right of the tabs opens the settings, each with what it does. Press it again to go back to the graph.</p>
+          <ul>
+            <li><strong>Fold quiet stretches</strong>: Auto folds only when the graph does not fit the pane; Always and Never do what they say.</li>
+            <li><strong>Show tag-only commits</strong>: commits that only a tag keeps, such as an old release.</li>
+            <li>Your choice is kept between sessions.</li>
           </ul>
         </div>
       </div>
