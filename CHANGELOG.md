@@ -5,12 +5,18 @@ All notable changes are listed here. Versions follow
 
 ## Unreleased
 
+- Choose what each row of the graph shows, behind the gear under **Show in
+  the graph**: author, date, tags and remote branches, each a check box with
+  what it does, beside Tag-only commits. The tooltip keeps everything, a row with neither author nor date gives the
+  subject the room, and the terminal follows the same choices. The plugin's
+  options `showAuthor`, `showDate`, `showTags` and `showRemoteBranches` give
+  the defaults (#18).
 - The graph fills the pane's width: author, date and the Expand and Fold
   chips sit at the right edge, the settings gear lines up with them, and a
   long subject runs on until it fades out just before the author (#17).
 - The settings moved behind a gear at the right of the tabs, each with what
   it does: Fold quiet stretches as Auto, Always or Never (Always was only
-  in the plugin's options before), Show tag-only commits as Hide or Show.
+  in the plugin's options before), and Show tag-only commits.
   The toolbar looks the same at every width (#16).
 - **Expand** and **Fold** are small blue chips drawn in the graph, the size
   of the HEAD label, and the graph is one drawing again: its lines no longer

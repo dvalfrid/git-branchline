@@ -520,3 +520,15 @@ Later work is in the issues.
   (without it a float's frame fell back to 300 px), and a mask fades each
   row's text out 6 px before the author and date. Laid out text may run 6%
   past the estimate plus 8 px; the mask cuts it.
+- 2026-12-14 (#18): what a graph row shows is the person's choice: author,
+  date, tags and remote branches, as four toggles under Show in the graph.
+  They change only what is drawn: folding, lanes and branch colors still
+  read every ref, so hiding tags does not make a tagged commit quiet. The
+  tooltip keeps everything. With remote branches hidden, a local branch is
+  not marked ⇅. Defaults come from four boolean userConfig options; the
+  prefs atom got a shape tag, so a value from before reloads cleanly.
+  On and off as two buttons read ambiguously (which shade is on?), so each
+  is a check box (☑/☐ on a plain Button) with its text under it, Tag-only
+  commits among them; folding keeps its three buttons. A drawn switch in a
+  Button that holds a row was refused by this build: a Button holds only
+  strings and Text.

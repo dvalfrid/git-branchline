@@ -60,7 +60,7 @@ prompt for you to send, and runs with Claude's usual permission prompts.
   `/branchline`.
 - **One file of its own.** It reads its own `plugin.json` to know its
   version, for the notice after an update.
-- **Two values kept on your machine.** Your two settings from the pane, and
+- **Two values kept on your machine.** Your settings from the pane, and
   the version last run, in Claude Code's own store for plugins.
 - **Nothing leaves your machine.** Branchline makes no network calls and
   sends nothing anywhere: not to Code By AB, not to Anthropic, not to
@@ -305,7 +305,7 @@ the same way and stops at the same error.
 
 ## Settings
 
-Two settings, kept between sessions. Change them behind **⚙** at the right
+Three settings, kept between sessions. Change them behind **⚙** at the right
 of the pane's tabs, where each is listed with what it does. Their defaults are the plugin's options, set
 with `claude plugin configure git-branchline@git-branchline` (stored under
 `pluginConfigs` in `~/.claude/settings.json`); a change made in the pane wins
@@ -315,10 +315,21 @@ over them:
 |---|---|---|
 | `foldQuietStretches` | `auto` (only when the graph does not fit), `always`, `never` | `auto` |
 | `showTagOnlyCommits` | `true`, `false` | `false` |
+| `showAuthor` | `true`, `false` | `true` |
+| `showDate` | `true`, `false` | `true` |
+| `showTags` | `true`, `false` | `true` |
+| `showRemoteBranches` | `true`, `false` | `true` |
 
 **Fold quiet stretches** is Auto (folds when the graph does not fit), Always
-or Never, and **Show tag-only commits** is Hide or Show. A folded row lists its commits when you hover it, and **Expand** on it shows
+or Never. A folded row lists its commits when you hover it, and **Expand** on it shows
 them in the graph.
+
+**Show in the graph** is a list of check boxes, each with what it does:
+**Author**, **Date**, **Tags**, **Remote branches** (labels such as
+`origin/main`) and **Tag-only commits**. The subject and the lanes always
+show, and the tooltip keeps everything. With neither author nor date, the
+subject gets the whole row. The terminal's text graph follows the same
+choices.
 
 ## Develop
 

@@ -76,7 +76,13 @@ export type GraphOptions = {
    * they fade out under it rather than run into it.
    */
   reach?: number
+  /** Which parts of a row are drawn; all of them when absent. The tooltip keeps everything. */
+  show?: Shown
 }
+
+/** The parts of a graph row a person can hide: the subject and the lanes always show. */
+export type Shown = { author: boolean; date: boolean; tags: boolean; remotes: boolean }
+export const SHOW_ALL: Shown = { author: true, date: true, tags: true, remotes: true }
 
 /** The label of a row's chip, if it has one. */
 export const chipLabel = (commit: GraphCommit): string | undefined =>
@@ -254,7 +260,7 @@ const draw = (commits: GraphCommit[], layout: Layout, rows: number, options: Gra
 
     // Author and date at the right, shortened where the row is narrow so it
     // never runs into the subject or the lanes: the tooltip has them in full.
-    const metas = metaChoices(commit)
+    const metas = metaChoices(commit, options.show)
     let choice = metas.findIndex(text => textX + SUBJECT_MIN + metaSpace(text) <= textWidth - PAD)
     if (choice < 0) choice = metas.length - 1
     let meta = metas[choice]!
@@ -262,7 +268,7 @@ const draw = (commits: GraphCommit[], layout: Layout, rows: number, options: Gra
     const pillLimit = textWidth - PAD - metaSpace(meta) - 8 * CHAR
 
     let cursor = textX
-    const all = pills(commit.refs)
+    const all = pills(commit.refs, options.show)
     for (const [index, ref] of all.entries()) {
       const w = pillWidth(ref.text)
       const left = all.length - index
@@ -475,11 +481,12 @@ const META_CHAR = 6
  * alone, the date without its year (`11-01`), and nothing. A folded row's
  * date is its first and last commit's.
  */
-export const metaChoices = (commit: Pick<GraphCommit, 'author' | 'date' | 'firstDate'>): string[] => {
+export const metaChoices = (commit: Pick<GraphCommit, 'author' | 'date' | 'firstDate'>, shown: Shown = SHOW_ALL): string[] => {
   const span = (from: string | undefined, to: string) => (from && from !== to ? `${from} – ${to}` : to)
   const dates = span(commit.firstDate, commit.date)
   const short = span(commit.firstDate?.slice(5), commit.date.slice(5))
-  return [`${commit.author} · ${dates}`, dates, short, '']
+  if (!shown.date) return shown.author ? [commit.author, ''] : ['']
+  return shown.author ? [`${commit.author} · ${dates}`, dates, short, ''] : [dates, short, '']
 }
 
 /** The width a meta text takes at the right of a row, with the gap before it. */
@@ -490,10 +497,12 @@ const pillWidth = (text: string): number => Math.round(text.length * CHAR * 0.92
 /**
  * `HEAD -> main, origin/main, tag: v1` decorations as pills, HEAD first. A
  * local branch and its remote copy on the same commit become one `both` pill
- * (`main ⇅`).
+ * (`main ⇅`). Tags and remote branches are left out where `shown` hides them,
+ * and a local branch is then never marked `both`.
  */
-export const pills = (refs: string[]): Pill[] => {
-  const raw = rawPills(refs)
+export const pills = (refs: string[], shown: Shown = SHOW_ALL): Pill[] => {
+  const raw = rawPills(refs).filter(pill => (pill.kind !== 'tag' || shown.tags) && (pill.kind !== 'remote' || shown.remotes))
+  if (!shown.remotes) return raw
   const locals = new Set(raw.filter(pill => pill.kind === 'branch').map(pill => pill.text))
   const synced = new Set(
     raw

@@ -588,12 +588,22 @@ test('the settings changed in the pane are kept for later sessions', async ($, o
   await ui.press({ key: 'tab-settings' })
   expect((await ui.find({ key: 'fold-auto' }))?.props.variant).toBe('primary')
   await ui.press({ key: 'fold-never' })
-  await ui.press({ key: 'tag-only-show' })
+  await ui.press({ key: 'tag-only' })
+  // Each part of a row is a check box of its own.
+  expect((await ui.find({ key: 'show-author' }))?.props.label).toBe('☑ Author')
+  await ui.press({ key: 'show-author' })
+  await ui.press({ key: 'show-remotes' })
   await settle()
-  expect(kept.get('prefs')).toEqual({ fold: 'never', tagOnly: true })
+  expect(kept.get('prefs')).toEqual({
+    fold: 'never',
+    tagOnly: true,
+    show: { author: false, date: true, tags: true, remotes: false },
+  })
+  expect((await ui.find({ key: 'show-author' }))?.props.label).toBe('☐ Author')
+  expect((await ui.find({ key: 'show-date' }))?.props.label).toBe('☑ Date')
   expect((await ui.find({ key: 'fold-never' }))?.props.variant).toBe('primary')
   expect((await ui.find({ key: 'fold-auto' }))?.props.variant).toBe('secondary')
-  expect((await ui.find({ key: 'tag-only-show' }))?.props.variant).toBe('primary')
+  expect((await ui.find({ key: 'tag-only' }))?.props.label).toBe('☑ Tag-only commits')
   await ui.unmount()
 })
 
@@ -603,6 +613,20 @@ test('what the pane kept wins over the userConfig default', { options: { foldQui
   await $.command.run(BRANCHLINE)
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
   expect(((await drawings(ui).then(found => found[0]))?.props as { alt: string }).alt).toBe('Commit graph: 3 rows (9 commits, quiet stretches folded) on 1 lane.')
+  await ui.unmount()
+})
+
+test('the userConfig hides a part of each row until the pane keeps a choice of its own', { options: { showAuthor: false } }, async ($, on) => {
+  nineCommits(on)
+  // Kept by an earlier version, before rows had parts to choose.
+  storeIn(on, new Map<string, unknown>([['prefs', { fold: 'never', tagOnly: false }]]))
+  await $.command.run(BRANCHLINE)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  const source = ((await drawings(ui).then(found => found[0]))?.props as { source: string }).source
+  expect(source.includes('text-anchor="end">2026-')).toBe(true)
+  expect(source.includes('· 2026-')).toBe(false)
+  await ui.press({ key: 'tab-settings' })
+  expect((await ui.find({ key: 'show-author' }))?.props.label).toBe('☐ Author')
   await ui.unmount()
 })
 

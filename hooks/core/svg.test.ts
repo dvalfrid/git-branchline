@@ -24,6 +24,30 @@ test('decorations become pills: HEAD first, origin/HEAD dropped, local and remot
   ])
 })
 
+test('hidden tags and remote branches are left out of the pills, and a local branch is then not marked synced', () => {
+  const refs = ['HEAD -> main', 'origin/main', 'tag: v1', 'origin/only']
+  const all = { author: true, date: true, tags: true, remotes: true }
+  expect(pills(refs, { ...all, tags: false }).map(pill => pill.text)).toEqual(['HEAD', 'main ⇅', 'origin/only'])
+  expect(pills(refs, { ...all, remotes: false })).toEqual([
+    { text: 'HEAD', kind: 'head' },
+    { text: 'main', kind: 'branch' },
+    { text: 'v1', kind: 'tag' },
+  ])
+})
+
+test('a row shows only the author and date chosen, and the tooltip keeps both', () => {
+  const commit = { author: 'Lars', date: '2026-12-03', firstDate: '2026-11-30' }
+  const all = { author: true, date: true, tags: true, remotes: true }
+  expect(metaChoices(commit, { ...all, author: false })).toEqual(['2026-11-30 – 2026-12-03', '11-30 – 12-03', ''])
+  expect(metaChoices(commit, { ...all, date: false })).toEqual(['Lars', ''])
+  expect(metaChoices(commit, { ...all, author: false, date: false })).toEqual([''])
+  const commits = [c('b', 'a', 'HEAD -> main, tag: v1', 'Subject'), c('a', '')]
+  const { source } = graphSvg(commits, layoutGraph(commits, 'b'), { show: { ...all, author: false, date: false, tags: false } })
+  expect(source.includes('text-anchor="end"')).toBe(false)
+  expect(source.includes('>v1<')).toBe(false)
+  expect(source.includes('Daniel: Subject')).toBe(true)
+})
+
 test('edge paths: straight, bend at the parent, bend at the child, open', () => {
   // lane x: 12 + lane*16 + 8 → lane 0 at 20, lane 1 at 36; row y: row*24 + 12.
   expect(edgePath(0, 3, 0, 0, 0, 999)).toBe('M20 12L20 84')

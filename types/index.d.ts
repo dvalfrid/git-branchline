@@ -109,8 +109,12 @@ declare module 'claude-code' {
       updatedTo: string | null
       /** Whether the pane is open: the row above the prompt shows only while it is not. */
       paneUp: boolean
-      /** Folding of quiet stretches and tag-only commits: userConfig's defaults, or what the pane kept in $.store. */
-      prefs: { fold: 'auto' | 'always' | 'never'; tagOnly: boolean }
+      /** Folding, tag-only commits and what a graph row shows: userConfig's defaults, or what the pane kept in $.store. */
+      prefs: Shaped<{
+        fold: 'auto' | 'always' | 'never'
+        tagOnly: boolean
+        show: { author: boolean; date: boolean; tags: boolean; remotes: boolean }
+      }>
     }
   }
 }

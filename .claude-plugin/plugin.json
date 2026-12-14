@@ -39,6 +39,30 @@
       "title": "Show tag-only commits",
       "description": "Also draw commits that only a tag keeps, such as builds tagged on merges that never landed on a branch.",
       "default": false
+    },
+    "showAuthor": {
+      "type": "boolean",
+      "title": "Show author",
+      "description": "Show who made each commit at the right of its row in the graph. The tooltip always has it.",
+      "default": true
+    },
+    "showDate": {
+      "type": "boolean",
+      "title": "Show date",
+      "description": "Show each commit's date at the right of its row in the graph. The tooltip always has it.",
+      "default": true
+    },
+    "showTags": {
+      "type": "boolean",
+      "title": "Show tags",
+      "description": "Draw tag labels on the commits in the graph.",
+      "default": true
+    },
+    "showRemoteBranches": {
+      "type": "boolean",
+      "title": "Show remote branches",
+      "description": "Draw remote branch labels, such as origin/main, on the commits in the graph.",
+      "default": true
     }
   }
 }

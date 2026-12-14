@@ -5,7 +5,7 @@ import type { Branch, BranchDetails, BranchGroup, FoldMode, Notice, PendingDelet
 import { compactCommits, type GraphCommit } from './core/compact'
 import { layoutGraph, tipOf } from './core/layout'
 import { assignOwners, edgeOwner } from './core/owners'
-import { LANE_COLORS, PAD, ROW, chipLabel, graphBand, graphSvg, pills } from './core/svg'
+import { LANE_COLORS, PAD, ROW, chipLabel, graphBand, graphSvg, metaChoices, pills, type Shown } from './core/svg'
 import { textGraph } from './core/textgraph'
 import { branchListSvg } from './core/branches-svg'
 import { askPrompt, canDeleteHere, deletePrompt, detailsMarkdown } from './core/details'
@@ -112,6 +112,7 @@ const graphWidth = (columns: number): number => Math.max(GRAPH_MIN, Math.floor(b
 const GRAPH_SPARE = 0.94
 /** How far past its estimated width a row's text may run; past the pane's real width it fades out under the right column. */
 const GRAPH_REACH = 1.06
+
 /** The narrowest graph: the lanes, and a cut row still wider than its button. */
 const GRAPH_MIN = 200
 
@@ -128,24 +129,33 @@ const refresh = async ($: EngineInterface): Promise<void> => {
   await update($, snapshot, () => next)
 }
 
-// Two settings, kept between sessions and chats: folding of quiet stretches
-// and tag-only commits. The plugin's userConfig gives the defaults (the config
+// The settings, kept between sessions and chats: folding of quiet stretches,
+// tag-only commits, and which parts of a graph row are shown (author, date,
+// tags, remote branches). The plugin's userConfig gives the defaults (the config
 // menu, or settings.json); a change made in the pane is kept in $.store and
 // wins. The desktop app lists no settings for a plugin loaded from a folder,
 // so the pane is where they are changed there.
 type FoldOption = 'auto' | 'always' | 'never'
-type Prefs = { fold: FoldOption; tagOnly: boolean }
+type Prefs = { fold: FoldOption; tagOnly: boolean; show: Shown }
 const isFold = (value: unknown): value is FoldOption => value === 'auto' || value === 'always' || value === 'never'
+/** The userConfig option that gives each part's default. */
+const SHOW_OPTIONS: Record<keyof Shown, string> = { author: 'showAuthor', date: 'showDate', tags: 'showTags', remotes: 'showRemoteBranches' }
 const prefsOf = (options: PluginOptions, stored: unknown): Prefs => {
   const kept = (stored && typeof stored === 'object' ? stored : {}) as Partial<Record<keyof Prefs, unknown>>
+  const keptShow = (kept.show && typeof kept.show === 'object' ? kept.show : {}) as Partial<Record<keyof Shown, unknown>>
+  const part = (key: keyof Shown): boolean => {
+    const value = keptShow[key]
+    return typeof value === 'boolean' ? value : options[SHOW_OPTIONS[key]] !== false
+  }
   return {
     fold: isFold(kept.fold) ? kept.fold : isFold(options.foldQuietStretches) ? options.foldQuietStretches : 'auto',
     tagOnly: typeof kept.tagOnly === 'boolean' ? kept.tagOnly : options.showTagOnlyCommits === true,
+    show: { author: part('author'), date: part('date'), tags: part('tags'), remotes: part('remotes') },
   }
 }
 const foldModeOf = (fold: FoldOption): FoldMode => (fold === 'always' ? 'fold' : fold === 'never' ? 'expand' : 'auto')
 const PREFS_KEY = 'prefs'
-const prefs = atom({ plugin: 'git-branchline', key: 'prefs' } as const, { fold: 'auto', tagOnly: false } as Prefs)
+const prefs = atom({ plugin: 'git-branchline', key: 'prefs' } as const, prefsOf({}, undefined), { shape: 'prefs-2' })
 let options: PluginOptions = {}
 
 /** Reads the settings: what the pane kept, else the userConfig defaults. */
@@ -402,46 +412,46 @@ export const register: Register = (on, given) => {
       </Box>
     )
 
-    /** Each setting with what it does and its choices, the chosen one marked. Kept between sessions. */
+    /**
+     * The settings as a list: folding as three choices, and each part of the
+     * graph a row with a switch at its right, the whole row one press.
+     */
     function settingsTab() {
-      const setting = (title: string, about: string, choices: { key: string; label: string; isOn: boolean; change: Partial<Prefs> }[]) => (
-        <Box key={`setting-${title}`} flexDirection="column">
-          <Text weight="medium">{title}</Text>
-          <Text dimColor>{about}</Text>
-          <Box flexDirection="row" flexWrap="wrap" columnGap={1} rowGap={1} marginTop={1}>
-            {choices.map(choice => (
-              <Button
-                key={choice.key}
-                variant={choice.isOn ? 'primary' : 'secondary'}
-                onPress={press => void setPref($, choice.change, press.surface).catch(() => undefined)}
-              >
-                {choice.label}
-              </Button>
-            ))}
+      const press = (change: Partial<Prefs>) => (pressed: { surface: string }) =>
+        void setPref($, change, pressed.surface).catch(() => undefined)
+      // A check box and the setting's name as one press, what it does under it.
+      const toggle = (key: string, title: string, about: string, isOn: boolean, change: Partial<Prefs>) => (
+        <Box key={`row-${key}`} flexDirection="column">
+          <Button key={key} plain label={`${isOn ? '☑' : '☐'} ${title}`} onPress={press(change)} />
+          <Box paddingLeft={3}>
+            <Text dimColor>{about}</Text>
           </Box>
         </Box>
       )
+      const part = (key: keyof Shown, title: string, about: string) =>
+        toggle(`show-${key}`, title, about, chosen.show[key], { show: { ...chosen.show, [key]: !chosen.show[key] } })
       return (
         <Box flexDirection="column" gap={2}>
-          {setting(
-            'Fold quiet stretches',
-            'Runs of commits with no branch, tag or merge become one row, with Expand to open it. Auto folds only when the graph does not fit the pane.',
-            (['auto', 'always', 'never'] as const).map(fold => ({
-              key: `fold-${fold}`,
-              label: fold === 'auto' ? 'Auto' : fold === 'always' ? 'Always' : 'Never',
-              isOn: chosen.fold === fold,
-              change: { fold },
-            })),
-          )}
-          {setting(
-            'Show tag-only commits',
-            'Commits that only a tag keeps, on no branch, such as an old release. Showing them reads every ref.',
-            [
-              { key: 'tag-only-hide', label: 'Hide', isOn: !chosen.tagOnly, change: { tagOnly: false } },
-              { key: 'tag-only-show', label: 'Show', isOn: chosen.tagOnly, change: { tagOnly: true } },
-            ],
-          )}
-          <Text dimColor>A change here is kept for you between sessions. The plugin's options are the defaults.</Text>
+          <Box flexDirection="column">
+            <Text weight="medium">Fold quiet stretches</Text>
+            <Text dimColor>Runs of commits with no branch, tag or merge become one row, with Expand to open it. Auto folds only when the graph does not fit the pane.</Text>
+            <Box flexDirection="row" flexWrap="wrap" columnGap={1} rowGap={1} marginTop={1}>
+              {(['auto', 'always', 'never'] as const).map(fold => (
+                <Button key={`fold-${fold}`} variant={chosen.fold === fold ? 'primary' : 'secondary'} onPress={press({ fold })}>
+                  {fold === 'auto' ? 'Auto' : fold === 'always' ? 'Always' : 'Never'}
+                </Button>
+              ))}
+            </Box>
+          </Box>
+          <Box flexDirection="column" gap={1}>
+            <Text weight="medium">Show in the graph</Text>
+            {part('author', 'Author', 'Who made each commit, at the right of its row.')}
+            {part('date', 'Date', 'When each commit was made, at the right of its row.')}
+            {part('tags', 'Tags', 'Tag labels, such as v1.2.0.')}
+            {part('remotes', 'Remote branches', 'Labels such as origin/main.')}
+            {toggle('tag-only', 'Tag-only commits', 'Commits that only a tag keeps, on no branch, such as an old release. Reads every ref.', chosen.tagOnly, { tagOnly: !chosen.tagOnly })}
+          </Box>
+          <Text dimColor>Hidden parts are still in each row's tooltip. A change here is kept for you between sessions; the plugin's options are the defaults.</Text>
         </Box>
       )
     }
@@ -459,9 +469,9 @@ export const register: Register = (on, given) => {
               <Text key={`line-${i}`} wrap="truncate-end">
                 {line.graph.map(span => (span.lane === undefined ? span.text : <Text color={termColor(span.lane)}>{span.text}</Text>))}
                 {line.commit && <Text> </Text>}
-                {line.commit && refLabel(line.commit.refs)}
+                {line.commit && refLabel(line.commit.refs, chosen.show)}
                 {line.commit && <Text dimColor={line.commit.count !== undefined}>{line.commit.subject}</Text>}
-                {line.commit && <Text dimColor>{`  ${line.commit.author} · ${line.commit.firstDate ? `${line.commit.firstDate} – ` : ''}${line.commit.date}`}</Text>}
+                {line.commit && metaChoices(line.commit, chosen.show)[0] && <Text dimColor>{`  ${metaChoices(line.commit, chosen.show)[0]}`}</Text>}
               </Text>
             ))}
           </Box>
@@ -479,7 +489,7 @@ export const register: Register = (on, given) => {
       const isRun = (commit: GraphCommit) => commit.count !== undefined || commit.unfolded !== undefined
       // fill: the graph is as wide as the pane, its right column held to the
       // right edge; `width`, an estimate kept on the narrow side, lays out the rest.
-      const options = { headId, width, owners, chips: true, fill: true, reach: Math.round(bodyWidth(e.props.bodyColumns) * GRAPH_REACH) }
+      const options = { headId, width, owners, show: chosen.show, chips: true, fill: true, reach: Math.round(bodyWidth(e.props.bodyColumns) * GRAPH_REACH) }
       const whole = graphSvg(rows, layout, options)
       const runs = layout.rows.slice(0, whole.rows).flatMap((row, index) => (isRun(rows[row.row]!) ? [{ commit: rows[row.row]!, index }] : []))
       if (runs.length === 0) return <Svg source={whole.source} alt={whole.alt} height={whole.height} isInteractive />
@@ -529,8 +539,8 @@ export const register: Register = (on, given) => {
     }
 
     /** `(HEAD → main ⇅, v1) ` with HEAD in the warning color, as git log decorates. */
-    function refLabel(refs: string[]) {
-      const all = pills(refs)
+    function refLabel(refs: string[], shown?: Shown) {
+      const all = pills(refs, shown)
       if (all.length === 0) return null
       return (
         <Text>
