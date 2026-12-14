@@ -105,9 +105,11 @@ floating (`position="absolute"`) over each chip; each float draws the
 graph itself from its chip down to the next (`graphBand`), so every row is
 drawn once, where the pointer is. A `<title>`'s lines are joined into one
 by the app, so each row's tooltip is a card drawn in the SVG, shown with
-CSS `:has(:hover)`. The graph is drawn a little narrower than the pane and
-with `preserveAspectRatio="none"`, so it is never made shorter and the
-floats stay on their chips.
+CSS `:has(:hover)`. The graph is 100% wide (`fill`), so the app never
+scales it: author, date and chips are drawn in a frame whose origin is the
+right edge, the floats are as wide as the pane (given `width="100%"`, as a
+float is not stretched), and subjects run on until a mask fades them out
+just before the author and date.
 
 
 **Per surface:**

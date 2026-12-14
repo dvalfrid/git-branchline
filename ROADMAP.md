@@ -512,3 +512,11 @@ Later work is in the issues.
   settings moved behind a gear (⚙) at the toolbar's right, a view of their
   own with each setting's text and its choices as buttons; the toolbar
   holds only the tabs. Pressing the gear again goes back to the graph.
+- 2026-12-14 (#17): the graph fills the pane. The narrower graph (6% under
+  the width estimate) left an unused strip at the right, and subjects cut
+  by counting characters at 6.6 px (about 5 px drawn) stopped far short of
+  the author. Now the markup is 100% wide with no width given, the right
+  column is drawn in a nested svg at x=100%, the floats get width 100%
+  (without it a float's frame fell back to 300 px), and a mask fades each
+  row's text out 6 px before the author and date. Laid out text may run 6%
+  past the estimate plus 8 px; the mask cuts it.

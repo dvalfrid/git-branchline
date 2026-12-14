@@ -19,6 +19,10 @@ const PANE = {
 
 const row = (...fields: string[]) => fields.join(FS)
 
+/** The pane's drawings, without the invisible strip that sets the toolbar's width. */
+const drawings = async (ui: { findAll: (query: { type: string }) => Promise<{ props: any }[]> }) =>
+  (await ui.findAll({ type: 'Svg' })).filter(svg => !String((svg.props as { source?: string }).source).includes('class="toolbar-width"'))
+
 // The test kit runs without the DOM or Node's globals.
 declare const setTimeout: (callback: (value?: unknown) => void, ms: number) => unknown
 
@@ -110,10 +114,11 @@ test('the pane shows the branches in groups, on every surface', async ($, on) =>
 
     // The Graph tab first: the graph where the surface draws SVG.
     expect((await ui.find({ key: 'tab-graph' }))?.props.variant).toBe('primary')
-    const svg = await ui.find({ type: 'Svg' })
+    const svg = await drawings(ui).then(found => found[0])
     expect(svg !== undefined).toBe(surface === 'desktop' || surface === 'vscode')
-    // Drawn a little narrower than the pane (80 cells, less padding), at its full height, never scaled.
-    if (svg) expect([svg.props.width, svg.props.height]).toEqual([Math.floor(624 * 0.94), 2 * 24])
+    // As wide as the pane (no width given, the markup 100%), at its full height, never scaled.
+    if (svg) expect([svg.props.width, svg.props.height]).toEqual([undefined, 2 * 24])
+    if (svg) expect(svg.props.source).toContain('width="100%"')
 
     // The Branches tab: groups in order, old local branches folded away.
     await ui.press({ key: 'tab-branches' })
@@ -129,7 +134,7 @@ test('the pane shows the branches in groups, on every surface', async ($, on) =>
         [`| \`origin/cms\` | ${CMS_DATE} | 5 | 0 | merged · remote only |`],
       ])
     } else {
-      const lists = (await ui.findAll({ type: 'Svg' })).map(list => (list.props as { alt: string }).alt)
+      const lists = (await drawings(ui)).map(list => (list.props as { alt: string }).alt)
       // One drawn row per branch, each with its open button.
       expect(lists).toEqual(['1 branch: main (base).', '1 branch: feature/x (open).', '1 branch: origin/cms (merged).'])
       expect(await ui.find({ key: 'open-feature/x' })).toBeDefined()
@@ -146,7 +151,7 @@ test('a group header folds its branches away and back', async ($, on) => {
   await $.command.run(BRANCHLINE)
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
   await ui.press({ key: 'tab-branches' })
-  const lists = async () => (await ui.findAll({ type: 'Svg' })).map(list => (list.props as { alt: string }).alt)
+  const lists = async () => (await drawings(ui)).map(list => (list.props as { alt: string }).alt)
 
   expect(await lists()).toHaveLength(3)
   await ui.press({ key: 'toggle-old' })
@@ -197,7 +202,7 @@ test('quiet stretches fold when they do not fit, and one expands with a press', 
 
   // A tall pane has room for all nine: nothing folds.
   const tall = await $.ui.mount({ ...PANE, surface: 'desktop' })
-  expect(((await tall.find({ type: 'Svg' }))?.props as { alt: string }).alt).toBe('Commit graph: 9 commits on 1 lane.')
+  expect(((await drawings(tall).then(found => found[0]))?.props as { alt: string }).alt).toBe('Commit graph: 9 commits on 1 lane.')
   await tall.unmount()
 
   // A short pane folds by itself.
@@ -205,7 +210,7 @@ test('quiet stretches fold when they do not fit, and one expands with a press', 
   // The graph is its first Svg and, from each chip down, the Svg of the
   // float that holds that chip's invisible button.
   const graph = async () => {
-    const svgs = (await ui.findAll({ type: 'Svg' })).map(svg => svg.props as { alt: string; source: string })
+    const svgs = (await drawings(ui)).map(svg => svg.props as { alt: string; source: string })
     // The graph's rows above the first chip, and each float's rows from its chip down.
     return { alt: svgs[0]!.alt, source: svgs.map(svg => svg.source).join('') }
   }
@@ -229,10 +234,12 @@ test('quiet stretches fold when they do not fit, and one expands with a press', 
   expect((await graph()).alt).toBe('Commit graph: 3 rows (9 commits, quiet stretches folded) on 1 lane.')
   await ui.unmount()
 
-  // A narrow pane (36 cells, about 254 px of body): the graph is drawn a
-  // little narrower than that, so it is never scaled.
+  // A narrow pane (36 cells, about 254 px of body): the graph fills it, its
+  // chips held to the right edge, counted back from it.
   const narrow = await $.ui.mount({ ...PANE, surface: 'desktop', props: { ...PANE.props, bodyColumns: 36, scroll: { offset: 0, bodyRows: 10 } } })
-  expect(((await narrow.findAll({ type: 'Svg' }))[0]!.props as { width: number }).width).toBe(Math.floor(254 * 0.94))
+  const narrowSource = (await drawings(narrow)).map(svg => (svg.props as { source: string }).source).join('')
+  expect(narrowSource).toContain('<svg x="100%" overflow="visible" pointer-events="none">')
+  expect(narrowSource).toMatch(/<rect class="chip" x="-\d+/)
   await narrow.unmount()
 })
 
@@ -259,7 +266,7 @@ test("Claude's git commands make the pane read the repo again", async ($, on) =>
 
   await $.command.run(BRANCHLINE)
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
-  const source = async () => ((await ui.find({ type: 'Svg' }))?.props as { source: string }).source
+  const source = async () => ((await drawings(ui).then(found => found[0]))?.props as { source: string }).source
   expect(await source()).toContain('commit a1')
 
   // A command without git leaves the pane as it is.
@@ -325,7 +332,7 @@ test('the terminal gets a text graph with git-style decorations', async ($, on) 
   await $.command.run(BRANCHLINE)
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
 
-  expect(await ui.find({ type: 'Svg' })).toBeUndefined()
+  expect(await drawings(ui).then(found => found[0])).toBeUndefined()
   const top = await ui.find({ type: 'Text', text: /Add pane/ })
   expect(top?.text).toBe(`◉ (HEAD → main ⇅, tag: v1) Add pane  Daniel · 2026-11-18`)
   expect((await ui.find({ type: 'Text', text: /First/ }))?.text).toBe('● First  Daniel · 2026-11-01')
@@ -550,7 +557,7 @@ test('with folding set to never, a short pane draws every commit; the toolbar ho
   nineCommits(on)
   await $.command.run(BRANCHLINE)
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop', props: { ...PANE.props, scroll: { offset: 0, bodyRows: 10 } } })
-  expect(((await ui.find({ type: 'Svg' }))?.props as { alt: string }).alt).toBe('Commit graph: 9 commits on 1 lane.')
+  expect(((await drawings(ui).then(found => found[0]))?.props as { alt: string }).alt).toBe('Commit graph: 9 commits on 1 lane.')
   expect((await ui.findAll({ type: 'Button' })).map(button => button.text)).toEqual(['Graph', 'Branches (1)', '⚙'])
   await ui.unmount()
 })
@@ -559,7 +566,7 @@ test('with folding set to always, a tall pane folds too', { options: { foldQuiet
   nineCommits(on)
   await $.command.run(BRANCHLINE)
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
-  expect(((await ui.find({ type: 'Svg' }))?.props as { alt: string }).alt).toBe('Commit graph: 3 rows (9 commits, quiet stretches folded) on 1 lane.')
+  expect(((await drawings(ui).then(found => found[0]))?.props as { alt: string }).alt).toBe('Commit graph: 3 rows (9 commits, quiet stretches folded) on 1 lane.')
   await ui.unmount()
 })
 
@@ -595,7 +602,7 @@ test('what the pane kept wins over the userConfig default', { options: { foldQui
   storeIn(on, new Map<string, unknown>([['prefs', { fold: 'always', tagOnly: false }]]))
   await $.command.run(BRANCHLINE)
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
-  expect(((await ui.find({ type: 'Svg' }))?.props as { alt: string }).alt).toBe('Commit graph: 3 rows (9 commits, quiet stretches folded) on 1 lane.')
+  expect(((await drawings(ui).then(found => found[0]))?.props as { alt: string }).alt).toBe('Commit graph: 3 rows (9 commits, quiet stretches folded) on 1 lane.')
   await ui.unmount()
 })
 

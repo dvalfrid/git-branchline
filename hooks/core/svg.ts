@@ -64,6 +64,18 @@ export type GraphOptions = {
   band?: { top: number; bottom: number }
   /** The part of the graph the drawing shows, if not its rows. */
   view?: { top: number; height: number }
+  /**
+   * Fill the width the drawing is given (the markup is 100% wide): the lanes,
+   * pills and subjects are laid out in `width` from the left, while the
+   * author, date and chips are held to the right edge, wherever it falls.
+   */
+  fill?: boolean
+  /**
+   * With fill: how far a row's pills and subject may run, past `width`, as
+   * the pane may be wider than estimated. Where they reach the right column
+   * they fade out under it rather than run into it.
+   */
+  reach?: number
 }
 
 /** The label of a row's chip, if it has one. */
@@ -137,16 +149,30 @@ const draw = (commits: GraphCommit[], layout: Layout, rows: number, options: Gra
     return owner !== undefined ? owners!.owners[owner]!.color : color(lane)
   }
 
+  const fill = options.fill === true
+  // What sits at the right end of a row: with fill, drawn in a frame whose
+  // origin is the right edge, so its x counts back from there.
+  const right: string[] = []
+  const atRight = (x: number) => (fill ? x - fullWidth : x)
+  const toRight = (markup: string) => (fill ? right : out).push(markup)
+  // With fill, each row's left part is masked where its right column starts:
+  // a short fade, then nothing, counted back from the right edge.
+  const extra = fill && options.reach !== undefined ? Math.max(0, options.reach - fullWidth) : 0
+  const hides: string[] = []
   out.push(
-    // "none": where the pane is narrower than the drawing, it is narrowed but
-    // never made shorter, so its rows keep their height and the buttons laid
-    // over it, counted in rows, stay on their chips on every screen.
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${viewHeight}" viewBox="0 ${viewTop} ${width} ${viewHeight}" preserveAspectRatio="none">`,
+    fill
+      ? // As wide as the slot, never scaled: a pixel is a pixel at every width.
+        `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="${viewHeight}">`
+      : // "none": where the pane is narrower than the drawing, it is narrowed but
+        // never made shorter, so its rows keep their height and the buttons laid
+        // over it, counted in rows, stay on their chips on every screen.
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${viewHeight}" viewBox="0 ${viewTop} ${width} ${viewHeight}" preserveAspectRatio="none">`,
     `<style>${STYLE}</style>`,
   )
+  if (fill) out.push(`<g transform="translate(0 ${-viewTop})">`)
   if (band) {
     out.push(
-      `<defs><clipPath id="band"><rect x="0" y="${band.top}" width="${width}" height="${band.bottom - band.top}"/></clipPath></defs>`,
+      `<defs><clipPath id="band"><rect x="0" y="${band.top}" width="${fill ? '100%' : width}" height="${band.bottom - band.top}"/></clipPath></defs>`,
       '<g clip-path="url(#band)">',
     )
   }
@@ -205,12 +231,13 @@ const draw = (commits: GraphCommit[], layout: Layout, rows: number, options: Gra
     // A chip at the right end, like the HEAD pill; the row's text stops before it.
     const chip = options.chips ? chipLabel(commit) : undefined
     const width = chip ? fullWidth - CHIP_ROOM : fullWidth
+    // Where the pills and the subject are laid out to; with fill, 8 px
+    // closer to the right column than the 12 px gap metaSpace keeps.
+    const textWidth = width + extra + (fill ? 8 : 0)
     if (chip) {
       const { x: cx, w } = chipBox(chip, fullWidth)
-      out.push(
-        `<rect class="chip" x="${cx}" y="${y - 8}" width="${w}" height="16" rx="8"/>`,
-        `<text class="ct" x="${cx + w / 2}" y="${y + 3.5}" text-anchor="middle">${chip}</text>`,
-      )
+      toRight(`<rect class="chip" x="${atRight(cx)}" y="${y - 8}" width="${w}" height="16" rx="8"/>`)
+      toRight(`<text class="ct" x="${atRight(cx + w / 2)}" y="${y + 3.5}" text-anchor="middle">${chip}</text>`)
     }
     if (commit.id === options.headId) out.push(`<circle class="ring" cx="${x}" cy="${y}" r="${RADIUS + 4}"/>`)
     // The row's hover area starts at the text, leaving the lanes to the branches.
@@ -221,17 +248,18 @@ const draw = (commits: GraphCommit[], layout: Layout, rows: number, options: Gra
     tips.push(tip)
     out.push(
       `<g class="r r${row.row}">${tip.source ? '' : `<title>${esc(tooltip(commit))}</title>`}`,
-      `<rect class="hit" x="${textX - 4}" y="${row.row * ROW}" width="${width - textX + 4}" height="${ROW}"/>`,
+      `<rect class="hit" x="${textX - 4}" y="${row.row * ROW}" width="${fill ? '100%' : width - textX + 4}" height="${ROW}"/>`,
     )
+    if (fill) out.push('<g mask="url(#cut)">')
 
     // Author and date at the right, shortened where the row is narrow so it
     // never runs into the subject or the lanes: the tooltip has them in full.
     const metas = metaChoices(commit)
-    let choice = metas.findIndex(text => textX + SUBJECT_MIN + metaSpace(text) <= width - PAD)
+    let choice = metas.findIndex(text => textX + SUBJECT_MIN + metaSpace(text) <= textWidth - PAD)
     if (choice < 0) choice = metas.length - 1
     let meta = metas[choice]!
     // Pills stop where the subject's minimum room would begin; the rest is counted.
-    const pillLimit = width - PAD - metaSpace(meta) - 8 * CHAR
+    const pillLimit = textWidth - PAD - metaSpace(meta) - 8 * CHAR
 
     let cursor = textX
     const all = pills(commit.refs)
@@ -264,16 +292,38 @@ const draw = (commits: GraphCommit[], layout: Layout, rows: number, options: Gra
       cursor += Math.round(label.length * CHAR * 0.85) + 8
     }
     // Pills can still reach further than planned: shorten the meta again.
-    while (choice < metas.length - 1 && cursor + metaSpace(meta) > width - PAD) meta = metas[++choice]!
-    const room = Math.floor((width - PAD - metaSpace(meta) - cursor) / CHAR)
+    while (choice < metas.length - 1 && cursor + metaSpace(meta) > textWidth - PAD) meta = metas[++choice]!
+    // With fill the subject is cut by the mask, not counted: it is laid out
+    // at a narrow character width, so it runs on until the fade.
+    const room = Math.floor((textWidth - PAD - metaSpace(meta) - cursor) / (fill ? FILL_CHAR : CHAR))
     out.push(`<text class="${commit.count ? 'dim' : 'fg'}" x="${cursor + 2}" y="${y + 4}">${esc(clip(commit.subject, room))}</text>`)
-    if (meta) out.push(`<text class="dim" x="${width - PAD}" y="${y + 4}" text-anchor="end">${esc(meta)}</text>`)
+    if (fill) {
+      out.push('</g>')
+      // The meta's left edge, at its drawn character width; the row's text
+      // fades out over the 10 px before a 6 px gap.
+      const metaLeft = width - PAD - meta.length * META_CHAR
+      hides.push(
+        `<rect x="${atRight(metaLeft - 16)}" y="${row.row * ROW}" width="10" height="${ROW}" fill="url(#fade)"/>`,
+        `<rect x="${atRight(metaLeft - 6)}" y="${row.row * ROW}" width="${fullWidth}" height="${ROW}" fill="#000"/>`,
+      )
+    }
+    if (meta) toRight(`<text class="dim" x="${atRight(width - PAD)}" y="${y + 4}" text-anchor="end">${esc(meta)}</text>`)
     out.push('</g>')
+  }
+  if (right.length > 0) out.push(`<svg x="100%" overflow="visible" pointer-events="none">${right.join('')}</svg>`)
+  if (hides.length > 0) {
+    out.push(
+      '<defs><linearGradient id="fade"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>',
+      `<mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="${height}">`,
+      `<rect x="0" y="0" width="100%" height="${height}" fill="#fff"/>`,
+      `<svg x="100%" overflow="visible">${hides.join('')}</svg></mask></defs>`,
+    )
   }
   // Shown while the pointer is on its row.
   if (tips.some(tip => tip.source)) out.push(`<style>${tips.filter(tip => tip.source).map(tip => `svg:has(.r${tip.row}:hover) .t${tip.row}`).join(',')}{display:inline}</style>`)
   out.push(...tips.map(tip => tip.source))
   if (band) out.push('</g>')
+  if (fill) out.push('</g>')
   out.push('</svg>')
   return out.join('')
 }
@@ -415,6 +465,10 @@ export type Pill = { text: string; kind: 'head' | 'branch' | 'remote' | 'both' |
 
 /** Room kept for a row's subject before its author and date are shortened. */
 const SUBJECT_MIN = 12 * CHAR
+/** With fill: a subject's character width at its narrowest, so it reaches the fade. */
+const FILL_CHAR = 4.4
+/** The author and date's character width as drawn (dim 12 px text, digits and names), measured. */
+const META_CHAR = 6
 
 /**
  * A row's author and date, longest first: `Lars · 2026-11-01`, the date

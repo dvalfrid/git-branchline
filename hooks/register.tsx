@@ -5,7 +5,7 @@ import type { Branch, BranchDetails, BranchGroup, FoldMode, Notice, PendingDelet
 import { compactCommits, type GraphCommit } from './core/compact'
 import { layoutGraph, tipOf } from './core/layout'
 import { assignOwners, edgeOwner } from './core/owners'
-import { LANE_COLORS, ROW, chipBox, chipLabel, graphBand, graphSvg, pills } from './core/svg'
+import { LANE_COLORS, PAD, ROW, chipLabel, graphBand, graphSvg, pills } from './core/svg'
 import { textGraph } from './core/textgraph'
 import { branchListSvg } from './core/branches-svg'
 import { askPrompt, canDeleteHere, deletePrompt, detailsMarkdown } from './core/details'
@@ -110,6 +110,8 @@ const stripWidth = (columns: number): number => Math.max(360, bodyWidth(columns)
  */
 const graphWidth = (columns: number): number => Math.max(GRAPH_MIN, Math.floor(bodyWidth(columns) * GRAPH_SPARE))
 const GRAPH_SPARE = 0.94
+/** How far past its estimated width a row's text may run; past the pane's real width it fades out under the right column. */
+const GRAPH_REACH = 1.06
 /** The narrowest graph: the lanes, and a cut row still wider than its button. */
 const GRAPH_MIN = 200
 
@@ -346,7 +348,7 @@ export const register: Register = (on, given) => {
 
     // One row under the headline, the same at every width: the tabs on the
     // left, and the settings behind a gear on the right.
-    const toolbar = (
+    const toolbarRow = (
       <Box flexDirection="row" justifyContent="space-between" alignItems="center" columnGap={1}>
         <Box flexDirection="row" flexWrap="wrap" columnGap={1} rowGap={1} alignItems="center">
         {(['graph', 'branches'] as const).map(id => (
@@ -374,6 +376,14 @@ export const register: Register = (on, given) => {
         </Button>
       </Box>
     )
+    // Where SVG is drawn, the gear keeps the graph's padding at its right,
+    // so it lines up with the chips, which the graph holds to its right edge.
+    const toolbar = Svg && e.surface !== 'terminal' ? (
+      <Box flexDirection="row" alignItems="center" gap={0}>
+        <Box flexDirection="column" flexGrow={1}>{toolbarRow}</Box>
+        <Svg source={`<svg xmlns="http://www.w3.org/2000/svg" class="toolbar-width" width="${PAD}" height="1"/>`} alt="" width={PAD} height={1} />
+      </Box>
+    ) : toolbarRow
 
     return (
       <Box flexDirection="column" gap={1}>
@@ -467,10 +477,12 @@ export const register: Register = (on, given) => {
       // Only as tall as that, so it never covers a button higher up; a lower
       // one, drawn later, lies over it.
       const isRun = (commit: GraphCommit) => commit.count !== undefined || commit.unfolded !== undefined
-      const options = { headId, width, owners, chips: true }
+      // fill: the graph is as wide as the pane, its right column held to the
+      // right edge; `width`, an estimate kept on the narrow side, lays out the rest.
+      const options = { headId, width, owners, chips: true, fill: true, reach: Math.round(bodyWidth(e.props.bodyColumns) * GRAPH_REACH) }
       const whole = graphSvg(rows, layout, options)
       const runs = layout.rows.slice(0, whole.rows).flatMap((row, index) => (isRun(rows[row.row]!) ? [{ commit: rows[row.row]!, index }] : []))
-      if (runs.length === 0) return <Svg source={whole.source} alt={whole.alt} width={whole.width} height={whole.height} isInteractive />
+      if (runs.length === 0) return <Svg source={whole.source} alt={whole.alt} height={whole.height} isInteractive />
       // The floats take the pointer from whatever lies under them, so each
       // draws the graph itself, from its chip's row down to the next chip's,
       // with those rows' tooltips, and the graph under them draws only the
@@ -478,7 +490,7 @@ export const register: Register = (on, given) => {
       const graph = { ...whole, source: graphBand(rows, layout, whole.rows, options, { top: 0, bottom: runs[0]!.index * ROW }, { top: 0, height: whole.height }) }
       return (
         <Box position="relative" flexDirection="column">
-          <Svg source={graph.source} alt={graph.alt} width={graph.width} height={graph.height} isInteractive />
+          <Svg source={graph.source} alt={graph.alt} height={graph.height} isInteractive />
           {runs.map(({ commit, index }, k) => {
             const isFolded = commit.count !== undefined
             const top = index * ROW
@@ -487,10 +499,12 @@ export const register: Register = (on, given) => {
             const label = chipLabel(commit)!
             return (
               // Held to the graph's bottom, as tall as the graph from this row
-              // down, and as wide as the graph (flex-start keeps it so).
-              <Box key={`run-${commit.id}`} position="absolute" bottom={0} left={0} alignItems="flex-start">
-                <Box position="relative">
-                  <Svg source={part} alt="" width={graph.width} height={graph.height - top} isInteractive />
+              // down, and as wide as the graph: a width given outright, since a
+              // float is not stretched and a drawing 100% wide in it falls back
+              // to a frame's default 300 px.
+              <Box key={`run-${commit.id}`} position="absolute" bottom={0} left={0} right={0} width="100%">
+                <Box position="relative" flexDirection="column" width="100%">
+                  <Svg source={part} alt="" height={graph.height - top} isInteractive />
                   {/* The button covers only the chip, at the graph's right
                       edge less its padding, so the rest of the row keeps its
                       tooltip. */}
@@ -504,7 +518,7 @@ export const register: Register = (on, given) => {
                     >
                       <Text color={INVISIBLE} size="caption">{label}</Text>
                     </Button>
-                    <Svg source={`<svg xmlns="http://www.w3.org/2000/svg" width="${graph.width - chipBox(label, graph.width).x - chipBox(label, graph.width).w}" height="1"/>`} alt="" width={graph.width - chipBox(label, graph.width).x - chipBox(label, graph.width).w} height={1} />
+                    <Svg source={`<svg xmlns="http://www.w3.org/2000/svg" width="${PAD}" height="1"/>`} alt="" width={PAD} height={1} />
                   </Box>
                 </Box>
               </Box>

@@ -5,6 +5,9 @@ All notable changes are listed here. Versions follow
 
 ## Unreleased
 
+- The graph fills the pane's width: author, date and the Expand and Fold
+  chips sit at the right edge, the settings gear lines up with them, and a
+  long subject runs on until it fades out just before the author (#17).
 - The settings moved behind a gear at the right of the tabs, each with what
   it does: Fold quiet stretches as Auto, Always or Never (Always was only
   in the plugin's options before), Show tag-only commits as Hide or Show.
