@@ -224,6 +224,14 @@ test('quiet stretches fold when they do not fit, and one expands with a press', 
   await ui.press({ key: 'fold-c1' })
   expect((await svgs())[1]!.alt).toBe('7 commits (Lars).')
   await ui.unmount()
+
+  // A narrow pane (36 cells, about 254 px of body): the slices are drawn at
+  // the body's width, never wider, so none is scaled and the lines meet. The
+  // folded row's slice leaves room for its button.
+  const narrow = await $.ui.mount({ ...PANE, surface: 'desktop', props: { ...PANE.props, bodyColumns: 36, scroll: { offset: 0, bodyRows: 10 } } })
+  const widths = (await narrow.findAll({ type: 'Svg' })).map(svg => (svg.props as { width: number }).width)
+  expect(widths).toEqual([254, 254 - 84, 254])
+  await narrow.unmount()
 })
 
 test("Claude's git commands make the pane read the repo again", async ($, on) => {

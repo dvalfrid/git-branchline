@@ -99,10 +99,20 @@ const GROUP_LIMIT = 30
 const PX_PER_COLUMN = 8.4
 const PX_PER_ROW = 22
 
-/** The graph's width in pixels for a pane this many cells wide. */
-// Less the body's padding and scroll bar: a graph wider than its slot is scaled
-// down and centred, which leaves a gap above it.
-const graphWidth = (columns: number): number => Math.max(360, Math.round(columns * PX_PER_COLUMN) - 48)
+/** The body's width in pixels for a pane this many cells wide. */
+// Less the body's padding and scroll bar: a drawing wider than its slot is
+// scaled down and centred, which leaves a gap above it.
+const bodyWidth = (columns: number): number => Math.round(columns * PX_PER_COLUMN) - 48
+/** The Branches tab's width: its rows have a narrow layout down to this. */
+const stripWidth = (columns: number): number => Math.max(360, bodyWidth(columns))
+/**
+ * The graph's width. It must not be wider than the body: a graph cut into
+ * slices around Expand buttons would be scaled unevenly, the slices beside a
+ * button more than the rest, and its lines would no longer meet.
+ */
+const graphWidth = (columns: number): number => Math.max(GRAPH_MIN, bodyWidth(columns))
+/** The narrowest graph: the lanes, and a cut row still wider than its button. */
+const GRAPH_MIN = 200
 
 /** Commit rows that fit in the pane beside the headline, button and table header. */
 const rowsThatFit = (bodyRows: number): number => Math.floor((bodyRows * PX_PER_ROW) / ROW) - 6
@@ -333,6 +343,7 @@ export const register: Register = (on, given) => {
     const colorOfCommit = (id: string, lane: number) => { const o = owners.ownerOf.get(id); return o === undefined ? lane : owners.owners[o]!.color }
     const colorOfEdge = (edge: (typeof layout.edges)[number]) => { const o = edgeOwner(edge, rowIds, owners); return o === undefined ? edge.viaLane : owners.owners[o]!.color }
     const width = graphWidth(e.props.bodyColumns)
+    const branchesWidth = stripWidth(e.props.bodyColumns)
 
     // One row under the headline: the tabs, then (on the Graph tab) the two
     // settings as check boxes, kept between sessions.
@@ -525,11 +536,11 @@ export const register: Register = (on, given) => {
 
       const branchRow = (branch: Branch) => {
         const isOpen = opened?.name === branch.name
-        const strip = branchListSvg([branch], { width: width - ROW_BUTTON, today, laneOf })
+        const strip = branchListSvg([branch], { width: branchesWidth - ROW_BUTTON, today, laneOf })
         return (
           <Box key={`branch-${branch.name}`} flexDirection="column">
             <Box flexDirection="row" alignItems="center">
-              {Svg && <Svg source={strip.source} alt={strip.alt} width={width - ROW_BUTTON} height={strip.height} />}
+              {Svg && <Svg source={strip.source} alt={strip.alt} width={branchesWidth - ROW_BUTTON} height={strip.height} />}
               <Button
                 key={`open-${branch.name}`}
                 plain
