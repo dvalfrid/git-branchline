@@ -471,3 +471,10 @@ Later work is in the issues.
   `supportUrl` and `privacyPolicyUrl` (listing fields the directory reads),
   image file names in CHANGELOG and ROADMAP (history, not commands), and a
   "credential" in `plugin.json`, which holds none.
+- 2026-12-14: the line broke around each Expand button: the button (about
+  33 px, more with the screen's scaling) made its row taller than the
+  folded row's slice, so the slice sat with gaps above and below. Expand and
+  Fold are now `plain` Buttons, drawn as a line of text like the check
+  boxes, and the slice reaches 2 px up and down instead of 5 as a margin.
+  The room kept for them is 64 px instead of 84. A Button holding a Box (a
+  card without chrome) was tried first; Claude Code 2.1.332 refuses it.

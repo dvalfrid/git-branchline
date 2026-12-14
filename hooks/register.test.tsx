@@ -210,6 +210,9 @@ test('quiet stretches fold when they do not fit, and one expands with a press', 
     'Commit graph, rows 3 to 3.',
   ])
   expect((await svgs())[1]!.source).toContain('7 commits')
+  // Expand is a plain line of text, so it is no taller than the row it sits beside.
+  const expand = (await ui.find({ key: 'expand-c1' }))!
+  expect([expand.props.plain, expand.text]).toEqual([true, 'Expand'])
 
   // Expand shows that stretch's commits, with Fold on its newest.
   await ui.press({ key: 'expand-c1' })
@@ -230,7 +233,7 @@ test('quiet stretches fold when they do not fit, and one expands with a press', 
   // folded row's slice leaves room for its button.
   const narrow = await $.ui.mount({ ...PANE, surface: 'desktop', props: { ...PANE.props, bodyColumns: 36, scroll: { offset: 0, bodyRows: 10 } } })
   const widths = (await narrow.findAll({ type: 'Svg' })).map(svg => (svg.props as { width: number }).width)
-  expect(widths).toEqual([254, 254 - 84, 254])
+  expect(widths).toEqual([254, 254 - 64, 254])
   await narrow.unmount()
 })
 

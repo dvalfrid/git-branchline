@@ -82,10 +82,15 @@ const hiddenGroups = atom({ plugin: 'git-branchline', key: 'hiddenGroups' } as c
 // Folded stretches expanded by hand, by their newest commit: the graph shows
 // their commits, and the row gets a Fold button instead of Expand.
 const expandedRuns = atom({ plugin: 'git-branchline', key: 'expandedRuns' } as const, [] as string[])
-/** Room beside a folded row for its button, in CSS pixels. */
-const RUN_BUTTON = 84
-/** How far a folded row's slice reaches up and down, so it is as tall as its button (about 33 px). */
-const RUN_PAD = 5
+/** Room beside a folded row for its Expand or Fold link, in CSS pixels. */
+const RUN_BUTTON = 64
+/**
+ * How far a folded row's slice reaches up and down, showing only lines there.
+ * The link beside it is a line of text, about 22 px against the row's 24; the
+ * 2 px each way are a margin, so that a slightly taller line of text still
+ * leaves no gap between this slice's lines and those above and below.
+ */
+const RUN_PAD = 2
 
 // Groups showing every branch. Others show the first GROUP_LIMIT: each branch
 // is a drawing of its own, and a repository can have hundreds.
@@ -447,8 +452,11 @@ export const register: Register = (on, given) => {
             return (
               <Box key={`run-${commit.id}`} flexDirection="row" alignItems="center" columnGap={1}>
                 {svg}
+                {/* Plain: drawn as a line of text, like the check boxes, so it
+                    is no taller than the row beside it. */}
                 <Button
                   key={`${isFolded ? 'expand' : 'fold'}-${commit.id}`}
+                  plain
                   dimColor
                   onPress={() =>
                     void update($, expandedRuns, list => (isFolded ? [...list, commit.id] : list.filter(id => id !== commit.id)))
