@@ -5,7 +5,7 @@ import type { Branch, BranchDetails, BranchGroup, FoldMode, Notice, PendingDelet
 import { compactCommits, type GraphCommit } from './core/compact'
 import { layoutGraph, tipOf } from './core/layout'
 import { assignOwners, edgeOwner } from './core/owners'
-import { LANE_COLORS, ROW, chipBox, chipLabel, graphSvg, pills } from './core/svg'
+import { LANE_COLORS, ROW, chipBox, chipLabel, graphBand, graphSvg, pills } from './core/svg'
 import { textGraph } from './core/textgraph'
 import { branchListSvg } from './core/branches-svg'
 import { askPrompt, canDeleteHere, deletePrompt, detailsMarkdown } from './core/details'
@@ -438,18 +438,28 @@ export const register: Register = (on, given) => {
       // Only as tall as that, so it never covers a button higher up; a lower
       // one, drawn later, lies over it.
       const isRun = (commit: GraphCommit) => commit.count !== undefined || commit.unfolded !== undefined
-      const graph = graphSvg(rows, layout, { headId, width, owners, chips: true })
+      const options = { headId, width, owners, chips: true }
+      const whole = graphSvg(rows, layout, options)
+      const runs = layout.rows.slice(0, whole.rows).flatMap((row, index) => (isRun(rows[row.row]!) ? [{ commit: rows[row.row]!, index }] : []))
+      if (runs.length === 0) return <Svg source={whole.source} alt={whole.alt} width={whole.width} height={whole.height} isInteractive />
+      // Where each float begins: half the gap under its chip (16 px high,
+      // centred in its row) above its row's bottom, as the button is a little
+      // taller than the chip, measured.
+      const floatTop = (index: number) => (index + 1) * ROW - (ROW - CHIP_HEIGHT) / 4
+      // The floats take the pointer from whatever lies under them, so each
+      // draws the graph itself from its chip down to the next chip, with
+      // those rows' tooltips, and the graph under them draws only the rows
+      // above the first chip: each row is drawn once, where the pointer is.
+      const graph = { ...whole, source: graphBand(rows, layout, whole.rows, options, { top: 0, bottom: floatTop(runs[0]!.index) }, { top: 0, height: whole.height }) }
       const drawing = <Svg source={graph.source} alt={graph.alt} width={graph.width} height={graph.height} isInteractive />
-      const runs = layout.rows.slice(0, graph.rows).flatMap((row, index) => (isRun(rows[row.row]!) ? [{ commit: rows[row.row]!, index }] : []))
-      if (runs.length === 0) return drawing
       return (
         <Box position="relative" flexDirection="column">
           {drawing}
-          {runs.map(({ commit, index }) => {
+          {runs.map(({ commit, index }, k) => {
             const isFolded = commit.count !== undefined
-            // The rows below, and half the gap under the chip (16 px high, centred
-            // in its row): the button is a little taller than the chip, measured.
-            const below = (graph.rows - index - 1) * ROW + (ROW - CHIP_HEIGHT) / 4
+            const below = graph.height - floatTop(index)
+            const bandBottom = k + 1 < runs.length ? floatTop(runs[k + 1]!.index) : graph.height
+            const part = graphBand(rows, layout, whole.rows, options, { top: floatTop(index), bottom: bandBottom }, { top: floatTop(index), height: below })
             return (
               <Box key={`run-${commit.id}`} position="absolute" bottom={0} left={0} right={0} flexDirection="column">
                 {/* Held from the graph's left edge by a spacer as wide as the
@@ -466,10 +476,8 @@ export const register: Register = (on, given) => {
                   <Text color={INVISIBLE} size="caption">{chipLabel(commit)!}</Text>
                 </Button>
                 </Box>
-                {/* As wide as the graph, so the pane scales it as it scales the graph. */}
-                {below > 0 && (
-                  <Svg source={`<svg xmlns="http://www.w3.org/2000/svg" width="${graph.width}" height="${below}" viewBox="0 0 ${graph.width} ${below}"/>`} alt="" width={graph.width} height={below} />
-                )}
+                {/* The graph from here to the next chip, as wide as the whole. */}
+                <Svg source={part} alt="" width={graph.width} height={below} isInteractive />
               </Box>
             )
           })}

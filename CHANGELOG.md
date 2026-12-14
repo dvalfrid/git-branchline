@@ -8,6 +8,9 @@ All notable changes are listed here. Versions follow
 - **Expand** and **Fold** are small blue chips drawn in the graph, the size
   of the HEAD label, and the graph is one drawing again: its lines no longer
   break at a folded row, at any pane width (#14).
+- Hovering a commit or a folded row in the graph shows a card drawn in the
+  graph, its lines broken to the pane's width, instead of the app's tooltip,
+  which put every line on one and grew as wide as all of it (#15).
 
 ## 0.3.9 (2026-12-14)
 

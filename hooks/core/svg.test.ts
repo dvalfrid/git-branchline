@@ -3,7 +3,7 @@ import { expect, test } from 'claude-code/testing'
 import type { Commit } from '../../types'
 import { layoutGraph } from './layout'
 import { compactCommits } from './compact'
-import { MAX_SOURCE, ROW, edgePath, graphPieces, graphSvg, metaChoices, pills, tooltip } from './svg'
+import { MAX_SOURCE, ROW, edgePath, graphPieces, graphSvg, metaChoices, pills, tooltip, wrap } from './svg'
 
 const c = (id: string, parents: string, refs = '', subject = id): Commit => ({
   id,
@@ -74,8 +74,19 @@ test('hovering a row shows its commit, and a folded row lists its commits', () =
   ])
 
   const { source } = graphSvg(rows, layoutGraph(rows, 'd'))
-  expect(source.match(/<g class="r"><title>/g)).toHaveLength(3)
-  expect(source).toContain('&gt;')
+  // Each row has its own card, shown while the pointer is on the row, and no
+  // <title>: the app joins a title's lines into one long line.
+  expect(source.match(/<g class="tip t\d+">/g)).toHaveLength(3)
+  expect(source).toContain('svg:has(.r1:hover) .t1')
+  expect(source).not.toContain('<g class="r r0"><title>')
+  expect(source).toContain('HEAD -&gt; main')
+
+  // A long subject breaks inside the card, which stays inside the drawing.
+  const long = [c('l', 'm', '', 'word '.repeat(60).trim()), ...Array.from({ length: 12 }, (_, i) => c(i === 0 ? 'm' : `m${i}`, i === 11 ? '' : `m${i + 1}`))]
+  const narrow = graphSvg(long, layoutGraph(long, 'l'), { width: 300 }).source
+  const card = narrow.match(/<g class="tip t0">.*?<\/g>/)![0]
+  expect((card.match(/class="tt"/g) ?? []).length).toBeGreaterThan(1)
+  for (const width of card.match(/width="(\d+)"/g) ?? []) expect(Number(width.slice(7, -1)) <= 300).toBe(true)
 })
 
 test('pills that would run into the author and date are counted instead', () => {
@@ -139,4 +150,12 @@ test('a narrow row shortens its author and date so no text runs into another', (
       if (meta) expect(Number(meta[1]) - meta[2]!.length * 6.6 >= end).toBe(true)
     }
   }
+})
+
+test('a long tooltip line breaks at spaces, the rest indented', () => {
+  expect(wrap('short line')).toBe('short line')
+  expect(wrap('aaa bbb ccc ddd', 8, '  ')).toBe('aaa bbb\n  ccc\n  ddd')
+  // A word longer than a line is cut.
+  expect(wrap('abcdefghij', 6, '  ').split('\n')).toEqual(['abcd', '  efgh', '  ij'])
+  for (const part of wrap('x '.repeat(200)).split('\n')) expect(part.length <= 72).toBe(true)
 })

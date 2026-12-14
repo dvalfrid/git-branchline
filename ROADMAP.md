@@ -493,3 +493,14 @@ Later work is in the issues.
   preserveAspectRatio none, so the app never makes it shorter and the
   buttons stay on their chips at any width or screen. A Text colored
   "transparent" is drawn white; #00000000 is invisible.
+- 2026-12-14 (#15): the desktop app's tooltip for an SVG <title> joins its
+  lines into one, as wide as all of it, so breaking lines did nothing. The
+  graph draws each row's tooltip itself: a card under the row (over it near
+  the bottom), as wide as its longest line up to the drawing's edge, shown
+  by CSS svg:has(.rN:hover). Where the drawing is too short for the whole
+  card it ends in … and the row keeps its <title> too. The Expand floats
+  took the pointer from the graph under them, so each float now draws the
+  graph itself from its chip to the next chip (graphBand), and the graph
+  under them only the rows above the first chip: every row is drawn once,
+  where the pointer is. A chip's own row is under its button and shows no
+  card. The Branches tab keeps the app's tooltip, whose lines are short.

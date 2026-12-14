@@ -32,6 +32,7 @@ const STYLE = [
   '.hit{fill:transparent}.r:hover .hit{fill:#88878026}',
   '.hl{fill:none;stroke:transparent;stroke-width:10}.b{transition:opacity .12s}.bs:hover .b{opacity:.25}.bs .b:hover{opacity:1}',
   '.st{font-size:10.5px;font-style:italic}',
+  '.tip{display:none}.tb{fill:#ffffff;stroke:#b4b2a9}.tt{fill:#2c2c2a;font-size:11px}',
   '.chip{fill:#378ADD26;stroke:#378ADD}.ct{fill:#378ADD;font-weight:600;font-size:10.5px}',
   ...LANE_COLORS.map((color, i) => `.s${i}{stroke:${color}}.f${i}{fill:${color}}`),
   '@media (prefers-color-scheme:dark){',
@@ -39,6 +40,7 @@ const STYLE = [
   '.pill{fill:#2c2c2a;stroke:#5f5e5a}.pt{fill:#d3d1c7}',
   '.head{fill:#412402;stroke:#EF9F27}.ht{fill:#FAC775}',
   '.ring{stroke:#EF9F27}',
+  '.tb{fill:#2c2c2a;stroke:#5f5e5a}.tt{fill:#e8e6dc}',
   '.s0{stroke:#9c9a92}.f0{fill:#9c9a92}',
   '}',
 ].join('')
@@ -57,6 +59,13 @@ export type GraphOptions = {
    * as a chip at the row's right end, its text kept clear of it.
    */
   chips?: boolean
+  /**
+   * Draw only what lies between these heights, in the graph's pixels: rows
+   * whose middle is inside, and lines and tooltips clipped to it.
+   */
+  band?: { top: number; bottom: number }
+  /** The part of the graph the drawing shows, if not its rows. */
+  view?: { top: number; height: number }
 }
 
 /** The label of a row's chip, if it has one. */
@@ -71,6 +80,16 @@ export const chipBox = (label: string, width: number): { x: number; w: number } 
 }
 
 export type Graph = { source: string; rows: number; alt: string; width: number; height: number }
+
+/** One band of a graph already laid out with graphSvg, as its own drawing. */
+export const graphBand = (
+  commits: GraphCommit[],
+  layout: Layout,
+  rows: number,
+  options: GraphOptions,
+  band: { top: number; bottom: number },
+  view: { top: number; height: number },
+): string => draw(commits, layout, rows, { ...options, band, view })
 
 /**
  * The SVG for the first rows of the layout. Rows are dropped until the
@@ -143,6 +162,10 @@ const draw = (commits: GraphCommit[], layout: Layout, rows: number, options: Gra
   const height = Math.max(rows, 1) * ROW
   const top = start * ROW - pad
   const shown = Math.max(end - start, 1) * ROW + 2 * pad
+  const band = options.band
+  const viewTop = options.view?.top ?? top
+  const viewHeight = options.view?.height ?? shown
+  const inBand = (row: number) => !band || (rowY(row) >= band.top && rowY(row) < band.bottom)
   const textX = PAD + layout.laneCount * LANE + 8
   const out: string[] = []
   const owners = options.owners
@@ -161,9 +184,15 @@ const draw = (commits: GraphCommit[], layout: Layout, rows: number, options: Gra
     // "none": where the pane is narrower than the drawing, it is narrowed but
     // never made shorter, so its rows keep their height and the buttons laid
     // over it, counted in rows, stay on their chips on every screen.
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${canvas}" height="${shown}" viewBox="0 ${top} ${canvas} ${shown}" preserveAspectRatio="none">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${canvas}" height="${viewHeight}" viewBox="0 ${viewTop} ${canvas} ${viewHeight}" preserveAspectRatio="none">`,
     `<style>${STYLE}</style>`,
   )
+  if (band) {
+    out.push(
+      `<defs><clipPath id="band"><rect x="0" y="${band.top}" width="${canvas}" height="${band.bottom - band.top}"/></clipPath></defs>`,
+      '<g clip-path="url(#band)">',
+    )
+  }
 
   // Lines and dots, one group per branch: hovering any part of a branch
   // brings it forward, dims the rest and names it.
@@ -179,7 +208,7 @@ const draw = (commits: GraphCommit[], layout: Layout, rows: number, options: Gra
     const key = owners ? (edgeOwner(edge, ids, owners) ?? -1) : -1
     part(key).edges.push(`<path class="s${edgeColor(edge)}" d="${d}"/><path class="hl" d="${d}"/>`)
   }
-  for (const row of layout.rows.slice(start, end)) {
+  for (const row of layout.rows.slice(start, end).filter(row => inBand(row.row))) {
     const commit = commits[row.row]!
     const x = laneX(row.lane)
     const y = rowY(row.row)
@@ -203,6 +232,7 @@ const draw = (commits: GraphCommit[], layout: Layout, rows: number, options: Gra
 
   // Where each branch starts (its oldest commit drawn, when it has a parent),
   // a small label in its color: the name at the bottom of its line too.
+  const tips: { row: number; source: string; isCut: boolean }[] = []
   const starts = new Map<string, { name: string; color: number }[]>()
   for (const owner of owners?.owners ?? []) {
     if (owner.color === 0 || owner.start === owner.tip) continue
@@ -211,7 +241,7 @@ const draw = (commits: GraphCommit[], layout: Layout, rows: number, options: Gra
     starts.set(owner.start, [...(starts.get(owner.start) ?? []), { name: owner.name, color: owner.color }])
   }
 
-  for (const row of layout.rows.slice(start, end)) {
+  for (const row of layout.rows.slice(start, end).filter(row => inBand(row.row))) {
     const commit = commits[row.row]!
     const x = laneX(row.lane)
     const y = rowY(row.row)
@@ -227,8 +257,13 @@ const draw = (commits: GraphCommit[], layout: Layout, rows: number, options: Gra
     }
     if (commit.id === options.headId) out.push(`<circle class="ring" cx="${x}" cy="${y}" r="${RADIUS + 4}"/>`)
     // The row's hover area starts at the text, leaving the lanes to the branches.
+    // The row's own tooltip, drawn at the end so it lies over every row: the
+    // app's tooltip for a <title> joins its lines into one, as wide as it gets.
+    // Where the drawing is too short for all of it, the app's tooltip too.
+    const tip = tipCard(tooltip(commit), row.row, textX, width, band?.top ?? top, band ? band.bottom - band.top : shown)
+    tips.push(tip)
     out.push(
-      `<g class="r"><title>${esc(tooltip(commit))}</title>`,
+      `<g class="r r${row.row}">${tip.isCut ? `<title>${esc(tooltip(commit))}</title>` : ''}`,
       `<rect class="hit" x="${textX - 4}" y="${row.row * ROW}" width="${width - textX + 4}" height="${ROW}"/>`,
     )
 
@@ -278,8 +313,47 @@ const draw = (commits: GraphCommit[], layout: Layout, rows: number, options: Gra
     if (meta) out.push(`<text class="dim" x="${width - PAD}" y="${y + 4}" text-anchor="end">${esc(meta)}</text>`)
     out.push('</g>')
   }
+  // Shown while the pointer is on its row.
+  if (tips.length > 0) out.push(`<style>${tips.map(tip => `svg:has(.r${tip.row}:hover) .t${tip.row}`).join(',')}{display:inline}</style>`)
+  out.push(...tips.map(tip => tip.source))
+  if (band) out.push('</g>')
   out.push('</svg>')
   return out.join('')
+}
+
+/** A tooltip's line height and the room around its text, in CSS pixels. */
+const TIP_LINE = 15
+const TIP_PAD = 6
+/** A tooltip's character width at its 11 px text, a little generous. */
+const TIP_CHAR = 6.2
+
+/**
+ * A row's tooltip as a card under the row, or over it where there is more
+ * room above, from the row's text, as wide as its longest line and at most
+ * to the drawing's right edge. Its lines break to fit, and what does not fit
+ * the drawing ends in "…".
+ */
+const tipCard = (text: string, row: number, left: number, width: number, top: number, shown: number) => {
+  const widest = Math.max(120, width - left - PAD)
+  const columns = Math.max(16, Math.floor((widest - 2 * TIP_PAD) / TIP_CHAR))
+  let lines = text.split('\n').flatMap(line => wrap(line, columns).split('\n'))
+  // As wide as its longest line, up to the drawing's edge.
+  const cardWidth = Math.min(widest, Math.ceil(Math.max(...lines.map(line => line.length)) * TIP_CHAR + 2 * TIP_PAD))
+  const below = top + shown - (row + 1) * ROW
+  const above = row * ROW - top
+  const room = Math.floor((Math.max(below, above) - 2 * TIP_PAD - 2) / TIP_LINE)
+  const isCut = lines.length > Math.max(1, room)
+  if (isCut) lines = [...lines.slice(0, Math.max(1, room) - 1), '…']
+  const height = lines.length * TIP_LINE + 2 * TIP_PAD
+  const y = below >= height + 2 || below >= above ? (row + 1) * ROW + 1 : row * ROW - height - 1
+  const texts = lines
+    .map((line, i) => `<text class="tt" x="${left + TIP_PAD}" y="${y + TIP_PAD + 11 + i * TIP_LINE}" xml:space="preserve">${esc(line)}</text>`)
+    .join('')
+  return {
+    row,
+    isCut,
+    source: `<g class="tip t${row}"><rect class="tb" x="${left}" y="${y}" width="${cardWidth}" height="${height}" rx="6"/>${texts}</g>`,
+  }
 }
 
 /**
@@ -329,10 +403,44 @@ export const TOOLTIP_LINES = 30
 export const tooltip = (commit: GraphCommit): string => {
   const line = (c: { id: string; date: string; author: string; subject: string }) =>
     `${c.id}  ${c.date}  ${c.author}: ${c.subject}`
-  if (!commit.members) return [line(commit), ...commit.refs.map(ref => `  ${ref}`)].join('\n')
+  if (!commit.members) return [line(commit), ...commit.refs.map(ref => `  ${ref}`)].map(text => wrap(text)).join('\n')
   const shown = commit.members.slice(0, TOOLTIP_LINES).map(line)
   const rest = commit.members.length - shown.length
-  return [`${commit.members.length} commits (Expand shows them in the graph)`, ...shown, ...(rest > 0 ? [`… and ${rest} more`] : [])].join('\n')
+  return [`${commit.members.length} commits (Expand shows them in the graph)`, ...shown, ...(rest > 0 ? [`… and ${rest} more`] : [])]
+    .map(text => wrap(text))
+    .join('\n')
+}
+
+/** Characters on a tooltip line before it breaks: the app's tooltip grows as wide as its longest line. */
+const TOOLTIP_WIDTH = 72
+
+/**
+ * One tooltip line broken at spaces into lines of at most `width` characters,
+ * the later ones indented; a word longer than a line is cut.
+ */
+export const wrap = (text: string, width = TOOLTIP_WIDTH, indent = '    '): string => {
+  if (text.length <= width) return text
+  const lines: string[] = []
+  let current = ''
+  for (const word of text.split(/ +/)) {
+    const room = width - (lines.length > 0 ? indent.length : 0)
+    if (current && current.length + 1 + word.length > room) {
+      lines.push(current)
+      current = ''
+    }
+    let rest = word
+    while (rest.length > width - indent.length) {
+      if (current) {
+        lines.push(current)
+        current = ''
+      }
+      lines.push(rest.slice(0, width - indent.length))
+      rest = rest.slice(width - indent.length)
+    }
+    current = current ? `${current} ${rest}` : rest
+  }
+  if (current || lines.length === 0) lines.push(current)
+  return lines.map((part, i) => (i > 0 ? indent + part : part)).join('\n')
 }
 
 export type Pill = { text: string; kind: 'head' | 'branch' | 'remote' | 'both' | 'tag' }
