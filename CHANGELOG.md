@@ -5,6 +5,8 @@ All notable changes are listed here. Versions follow
 
 ## Unreleased
 
+## 0.3.9 (2026-12-14)
+
 - **Expand** and **Fold** beside a folded row are plain text the size of
   the row's own text, not a button taller than the row, and the graph's
   line runs on through that row without a break.
