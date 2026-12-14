@@ -93,11 +93,12 @@ test('the graph cuts into slices around a row, and an edge runs on through each'
   const pieces = graphPieces(commits, layout, commit => commit.id === 'b', 500, { width: 600 })
   expect(pieces.map(piece => [piece.start, piece.end, piece.width, piece.height])).toEqual([
     [0, 2, 600, 2 * ROW],
-    [2, 3, 500, ROW],
+    [2, 3, 600, ROW],
     [3, 4, 600, ROW],
   ])
-  // Each slice shows its own rows of the whole drawing.
-  expect(pieces[1]!.source).toContain(`viewBox="0 ${2 * ROW} 500 ${ROW}"`)
+  // Each slice is as wide as the whole, so the pane scales them alike, and
+  // shows its own rows of the whole drawing.
+  expect(pieces[1]!.source).toContain(`viewBox="0 ${2 * ROW} 600 ${ROW}"`)
   // The edge c → b crosses the first two slices, a → nothing only the last's dot.
   expect(pieces[0]!.source).toContain('M20 36L20 60')
   expect(pieces[1]!.source).toContain('M20 36L20 60')
@@ -107,7 +108,7 @@ test('the graph cuts into slices around a row, and an edge runs on through each'
   // With padding, the cut row's slice reaches into the rows around it.
   const padded = graphPieces(commits, layout, commit => commit.id === 'b', 500, { width: 600 }, 5)
   expect(padded[1]!.height).toBe(ROW + 10)
-  expect(padded[1]!.source).toContain(`viewBox="0 ${2 * ROW - 5} 500 ${ROW + 10}"`)
+  expect(padded[1]!.source).toContain(`viewBox="0 ${2 * ROW - 5} 600 ${ROW + 10}"`)
 })
 
 test('a narrow row shortens its author and date so no text runs into another', () => {

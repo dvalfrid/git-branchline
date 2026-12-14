@@ -112,8 +112,8 @@ test('the pane shows the branches in groups, on every surface', async ($, on) =>
     expect((await ui.find({ key: 'tab-graph' }))?.props.variant).toBe('primary')
     const svg = await ui.find({ type: 'Svg' })
     expect(svg !== undefined).toBe(surface === 'desktop' || surface === 'vscode')
-    // Drawn at the pane's width (80 cells, less padding) and its full height, never scaled.
-    if (svg) expect([svg.props.width, svg.props.height]).toEqual([624, 2 * 24])
+    // Drawn a little narrower than the pane (80 cells, less padding), at its full height, never scaled.
+    if (svg) expect([svg.props.width, svg.props.height]).toEqual([Math.floor(624 * 0.94), 2 * 24])
 
     // The Branches tab: groups in order, old local branches folded away.
     await ui.press({ key: 'tab-branches' })
@@ -202,38 +202,33 @@ test('quiet stretches fold when they do not fit, and one expands with a press', 
 
   // A short pane folds by itself.
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop', props: { ...PANE.props, scroll: { offset: 0, bodyRows: 10 } } })
-  const svgs = async () => (await ui.findAll({ type: 'Svg' })).map(svg => svg.props as { alt: string; source: string })
-  // Cut into slices: the tip, the folded row beside its Expand button, the root.
-  expect((await svgs()).map(svg => svg.alt)).toEqual([
-    'Commit graph: 3 rows (9 commits, quiet stretches folded) on 1 lane.',
-    '7 commits (Lars).',
-    'Commit graph, rows 3 to 3.',
-  ])
-  expect((await svgs())[1]!.source).toContain('7 commits')
-  // Expand is a plain line of text, so it is no taller than the row it sits beside.
+  // The graph is one drawing, its first Svg; the rest are the invisible
+  // spacers that hold each button to its row.
+  const graph = async () => (await ui.findAll({ type: 'Svg' }))[0]!.props as { alt: string; source: string }
+  expect((await graph()).alt).toBe('Commit graph: 3 rows (9 commits, quiet stretches folded) on 1 lane.')
+  // Expand is drawn in the graph as a chip, the row's text kept clear of it.
+  expect((await graph()).source).toContain('7 commits')
+  expect((await graph()).source).toContain('class="chip"')
+  expect((await graph()).source).toContain('>Expand</text>')
+  // Over it lies an invisible button, a line of text that takes no room.
   const expand = (await ui.find({ key: 'expand-c1' }))!
   expect([expand.props.plain, expand.text]).toEqual([true, 'Expand'])
 
   // Expand shows that stretch's commits, with Fold on its newest.
   await ui.press({ key: 'expand-c1' })
-  expect((await svgs()).map(svg => svg.alt)).toEqual([
-    'Commit graph: 9 commits on 1 lane.',
-    'edit 1 (Lars).',
-    'Commit graph, rows 3 to 9.',
-  ])
+  expect((await graph()).alt).toBe('Commit graph: 9 commits on 1 lane.')
+  expect((await graph()).source).toContain('>Fold</text>')
   expect(await ui.find({ key: 'fold-c1' })).toBeDefined()
 
   // Fold puts it back.
   await ui.press({ key: 'fold-c1' })
-  expect((await svgs())[1]!.alt).toBe('7 commits (Lars).')
+  expect((await graph()).alt).toBe('Commit graph: 3 rows (9 commits, quiet stretches folded) on 1 lane.')
   await ui.unmount()
 
-  // A narrow pane (36 cells, about 254 px of body): the slices are drawn at
-  // the body's width, never wider, so none is scaled and the lines meet. The
-  // folded row's slice leaves room for its button.
+  // A narrow pane (36 cells, about 254 px of body): the graph is drawn a
+  // little narrower than that, so it is never scaled.
   const narrow = await $.ui.mount({ ...PANE, surface: 'desktop', props: { ...PANE.props, bodyColumns: 36, scroll: { offset: 0, bodyRows: 10 } } })
-  const widths = (await narrow.findAll({ type: 'Svg' })).map(svg => (svg.props as { width: number }).width)
-  expect(widths).toEqual([254, 254 - 64, 254])
+  expect(((await narrow.findAll({ type: 'Svg' }))[0]!.props as { width: number }).width).toBe(Math.floor(254 * 0.94))
   await narrow.unmount()
 })
 

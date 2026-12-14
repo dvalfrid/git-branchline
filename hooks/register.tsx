@@ -5,7 +5,7 @@ import type { Branch, BranchDetails, BranchGroup, FoldMode, Notice, PendingDelet
 import { compactCommits, type GraphCommit } from './core/compact'
 import { layoutGraph, tipOf } from './core/layout'
 import { assignOwners, edgeOwner } from './core/owners'
-import { LANE_COLORS, ROW, graphPieces, graphSvg, pills } from './core/svg'
+import { LANE_COLORS, ROW, chipBox, chipLabel, graphSvg, pills } from './core/svg'
 import { textGraph } from './core/textgraph'
 import { branchListSvg } from './core/branches-svg'
 import { askPrompt, canDeleteHere, deletePrompt, detailsMarkdown } from './core/details'
@@ -82,24 +82,12 @@ const hiddenGroups = atom({ plugin: 'git-branchline', key: 'hiddenGroups' } as c
 // Folded stretches expanded by hand, by their newest commit: the graph shows
 // their commits, and the row gets a Fold button instead of Expand.
 const expandedRuns = atom({ plugin: 'git-branchline', key: 'expandedRuns' } as const, [] as string[])
-/** Room beside a folded row for its Expand or Fold link, in CSS pixels. */
-const RUN_BUTTON = 64
-/** Expand and Fold are drawn in the graph's blue lane color, which reads in light and dark mode. */
-const RUN_LINK = LANE_COLORS[5]!
-/** A tint of the same blue behind it, inside a rounded border, so it reads as a button. */
-const RUN_CHIP = '#378ADD33'
-/**
- * How far a folded row's slice reaches up and down, showing only lines there.
- * The link beside it is a line of text, about 22 px against the row's 24; the
- * 2 px each way are a margin, so that a slightly taller line of text still
- * leaves no gap between this slice's lines and those above and below.
- */
-const RUN_PAD = 2
-
 // Groups showing every branch. Others show the first GROUP_LIMIT: each branch
 // is a drawing of its own, and a repository can have hundreds.
 const fullGroups = atom({ plugin: 'git-branchline', key: 'fullGroups' } as const, [] as BranchGroup[])
 const GROUP_LIMIT = 30
+/** The text of the invisible button over a chip drawn in the graph: the app draws "transparent" as plain text. */
+const INVISIBLE = '#00000000'
 
 /**
  * Pixels per pane cell on the desktop app, measured: a pane 76 cells wide
@@ -115,11 +103,13 @@ const bodyWidth = (columns: number): number => Math.round(columns * PX_PER_COLUM
 /** The Branches tab's width: its rows have a narrow layout down to this. */
 const stripWidth = (columns: number): number => Math.max(360, bodyWidth(columns))
 /**
- * The graph's width. It must not be wider than the body: a graph cut into
- * slices around Expand buttons would be scaled unevenly, the slices beside a
- * button more than the rest, and its lines would no longer meet.
+ * The graph's width, with room to spare: bodyWidth is an estimate, and a
+ * drawing wider than the body is scaled down while the invisible Expand and
+ * Fold buttons over it are not, so they would drift from their chips, more
+ * the further down. Measured, the estimate ran about 4% wide.
  */
-const graphWidth = (columns: number): number => Math.max(GRAPH_MIN, bodyWidth(columns))
+const graphWidth = (columns: number): number => Math.max(GRAPH_MIN, Math.floor(bodyWidth(columns) * GRAPH_SPARE))
+const GRAPH_SPARE = 0.94
 /** The narrowest graph: the lanes, and a cut row still wider than its button. */
 const GRAPH_MIN = 200
 
@@ -437,42 +427,45 @@ export const register: Register = (on, given) => {
         )
       }
 
-      // A folded stretch has Expand beside it, an expanded one Fold on its
-      // newest commit. A press lands on an element around the drawing, not in
-      // it, so the graph is cut into slices at those rows.
+      // A folded stretch has Expand on its row, an expanded one Fold on its
+      // newest commit: chips drawn in the graph, like the HEAD pill, so the
+      // graph stays one drawing and its lines never break. A press cannot land
+      // in a drawing, so an invisible Button lies over each chip. It floats
+      // (position absolute) from the graph's bottom up to the chip's row, held
+      // there by a spacer as tall as the rows under it, so it takes no room.
+      // Only as tall as that, so it never covers a button higher up; a lower
+      // one, drawn later, lies over it.
       const isRun = (commit: GraphCommit) => commit.count !== undefined || commit.unfolded !== undefined
-      if (!rows.some(isRun)) {
-        const graph = graphSvg(rows, layout, { headId, width, owners })
-        return <Svg source={graph.source} alt={graph.alt} width={graph.width} height={graph.height} isInteractive />
-      }
-      const pieces = graphPieces(rows, layout, isRun, width - RUN_BUTTON, { headId, width, owners }, RUN_PAD)
+      const graph = graphSvg(rows, layout, { headId, width, owners, chips: true })
+      const drawing = <Svg source={graph.source} alt={graph.alt} width={graph.width} height={graph.height} isInteractive />
+      const runs = layout.rows.slice(0, graph.rows).flatMap((row, index) => (isRun(rows[row.row]!) ? [{ commit: rows[row.row]!, index }] : []))
+      if (runs.length === 0) return drawing
       return (
-        <Box flexDirection="column">
-          {pieces.map(piece => {
-            const svg = <Svg key={`slice-${piece.start}`} source={piece.source} alt={piece.alt} width={piece.width} height={piece.height} isInteractive />
-            const commit = rows[layout.rows[piece.start]!.row]!
-            if (piece.end - piece.start !== 1 || !isRun(commit)) return svg
+        <Box position="relative" flexDirection="column">
+          {drawing}
+          {runs.map(({ commit, index }) => {
             const isFolded = commit.count !== undefined
+            const below = (graph.rows - index - 1) * ROW
             return (
-              <Box key={`run-${commit.id}`} flexDirection="row" alignItems="center" columnGap={1}>
-                {svg}
-                {/* Plain: drawn as a line of text, like the check boxes, in
-                    the graph's blue. The Box around it gives it rounded corners
-                    and a tint, so it reads as a button; a line of text in a thin
-                    border is still lower than the folded row's slice (24 px plus
-                    a 2 px margin above and below), so the row keeps its height.
-                    A Button may not hold a Box, so the Box holds the Button. */}
-                <Box borderStyle="round" borderColor={RUN_LINK} backgroundColor={RUN_CHIP} padding={0} paddingX={0}>
-                  <Button
-                    key={`${isFolded ? 'expand' : 'fold'}-${commit.id}`}
-                    plain
-                    onPress={() =>
-                      void update($, expandedRuns, list => (isFolded ? [...list, commit.id] : list.filter(id => id !== commit.id)))
-                    }
-                  >
-                    <Text color={RUN_LINK} weight="medium" size="caption">{isFolded ? 'Expand' : 'Fold'}</Text>
-                  </Button>
+              <Box key={`run-${commit.id}`} position="absolute" bottom={0} left={0} right={0} flexDirection="column">
+                {/* Held from the graph's left edge by a spacer as wide as the
+                    room before the chip, so it follows the graph at any pane width. */}
+                <Box flexDirection="row" gap={0}>
+                <Svg source={`<svg xmlns="http://www.w3.org/2000/svg" width="${chipBox(chipLabel(commit)!, graph.width).x}" height="1"/>`} alt="" width={chipBox(chipLabel(commit)!, graph.width).x} height={1} />
+                <Button
+                  key={`${isFolded ? 'expand' : 'fold'}-${commit.id}`}
+                  plain
+                  onPress={() =>
+                    void update($, expandedRuns, list => (isFolded ? [...list, commit.id] : list.filter(id => id !== commit.id)))
+                  }
+                >
+                  <Text color={INVISIBLE} size="caption">{chipLabel(commit)!}</Text>
+                </Button>
                 </Box>
+                {/* As wide as the graph, so the pane scales it as it scales the graph. */}
+                {below > 0 && (
+                  <Svg source={`<svg xmlns="http://www.w3.org/2000/svg" width="${graph.width}" height="${below}" viewBox="0 0 ${graph.width} ${below}"/>`} alt="" width={graph.width} height={below} />
+                )}
               </Box>
             )
           })}

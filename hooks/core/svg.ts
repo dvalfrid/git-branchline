@@ -32,6 +32,7 @@ const STYLE = [
   '.hit{fill:transparent}.r:hover .hit{fill:#88878026}',
   '.hl{fill:none;stroke:transparent;stroke-width:10}.b{transition:opacity .12s}.bs:hover .b{opacity:.25}.bs .b:hover{opacity:1}',
   '.st{font-size:10.5px;font-style:italic}',
+  '.chip{fill:#378ADD26;stroke:#378ADD}.ct{fill:#378ADD;font-weight:600;font-size:10.5px}',
   ...LANE_COLORS.map((color, i) => `.s${i}{stroke:${color}}.f${i}{fill:${color}}`),
   '@media (prefers-color-scheme:dark){',
   '.fg{fill:#e8e6dc}.dim{fill:#a3a19a}',
@@ -49,6 +50,24 @@ export type GraphOptions = {
   headId?: string
   maxRows?: number
   width?: number
+  /** The drawing's own width, when wider than the room its text is laid out in. */
+  canvas?: number
+  /**
+   * Draw Expand on a folded row and Fold on an expanded one's newest commit,
+   * as a chip at the row's right end, its text kept clear of it.
+   */
+  chips?: boolean
+}
+
+/** The label of a row's chip, if it has one. */
+export const chipLabel = (commit: GraphCommit): string | undefined =>
+  commit.count !== undefined ? 'Expand' : commit.unfolded !== undefined ? 'Fold' : undefined
+/** Room a chip takes at a row's right end, in CSS pixels, its gap included. */
+export const CHIP_ROOM = 56
+/** Where a row's chip is drawn in a graph this wide: its left edge and width. */
+export const chipBox = (label: string, width: number): { x: number; w: number } => {
+  const w = Math.round(label.length * CHAR * 0.92 + 10) + 4
+  return { x: width - PAD - w, w }
 }
 
 export type Graph = { source: string; rows: number; alt: string; width: number; height: number }
@@ -102,7 +121,9 @@ export const graphPieces = (
   const width = options.width ?? WIDTH
   const pieces: Piece[] = []
   const add = (start: number, end: number, w: number, alt: string, pad = 0) =>
-    pieces.push({ source: draw(commits, layout, rows, { ...options, width: w }, start, end, pad), alt, start, end, width: w, height: (end - start) * ROW + 2 * pad })
+    // Every slice is as wide as the whole, its text in w: the pane scales them
+    // alike, so their rows stay the same height and their lines meet.
+    pieces.push({ source: draw(commits, layout, rows, { ...options, width: w, canvas: width }, start, end, pad), alt, start, end, width, height: (end - start) * ROW + 2 * pad })
   let start = 0
   for (let row = 0; row < rows; row++) {
     const commit = commits[layout.rows[row]!.row]!
@@ -117,6 +138,8 @@ export const graphPieces = (
 
 const draw = (commits: GraphCommit[], layout: Layout, rows: number, options: GraphOptions, start = 0, end = rows, pad = 0): string => {
   const width = options.width ?? WIDTH
+  const canvas = options.canvas ?? width
+  const fullWidth = width
   const height = Math.max(rows, 1) * ROW
   const top = start * ROW - pad
   const shown = Math.max(end - start, 1) * ROW + 2 * pad
@@ -135,7 +158,10 @@ const draw = (commits: GraphCommit[], layout: Layout, rows: number, options: Gra
   }
 
   out.push(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${shown}" viewBox="0 ${top} ${width} ${shown}" preserveAspectRatio="xMinYMin meet">`,
+    // "none": where the pane is narrower than the drawing, it is narrowed but
+    // never made shorter, so its rows keep their height and the buttons laid
+    // over it, counted in rows, stay on their chips on every screen.
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${canvas}" height="${shown}" viewBox="0 ${top} ${canvas} ${shown}" preserveAspectRatio="none">`,
     `<style>${STYLE}</style>`,
   )
 
@@ -189,6 +215,16 @@ const draw = (commits: GraphCommit[], layout: Layout, rows: number, options: Gra
     const commit = commits[row.row]!
     const x = laneX(row.lane)
     const y = rowY(row.row)
+    // A chip at the right end, like the HEAD pill; the row's text stops before it.
+    const chip = options.chips ? chipLabel(commit) : undefined
+    const width = chip ? fullWidth - CHIP_ROOM : fullWidth
+    if (chip) {
+      const { x: cx, w } = chipBox(chip, fullWidth)
+      out.push(
+        `<rect class="chip" x="${cx}" y="${y - 8}" width="${w}" height="16" rx="8"/>`,
+        `<text class="ct" x="${cx + w / 2}" y="${y + 3.5}" text-anchor="middle">${chip}</text>`,
+      )
+    }
     if (commit.id === options.headId) out.push(`<circle class="ring" cx="${x}" cy="${y}" r="${RADIUS + 4}"/>`)
     // The row's hover area starts at the text, leaving the lanes to the branches.
     out.push(

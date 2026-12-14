@@ -478,3 +478,18 @@ Later work is in the issues.
   boxes, and the slice reaches 2 px up and down instead of 5 as a margin.
   The room kept for them is 64 px instead of 84. A Button holding a Box (a
   card without chrome) was tried first; Claude Code 2.1.332 refuses it.
+- 2026-12-14 (#14): Expand and Fold should look like buttons without breaking
+  the line. Every element beside a graph slice failed: the app adds space
+  above a Box that holds a Button, padding or not, so the line broke there
+  however small the button. Tried and dropped: a rounded Box around it,
+  padded slices, stretched lines, a floating Box beside the slice. Now the
+  graph is one drawing again, with Expand and Fold drawn in it as chips the
+  size of the HEAD label, and an invisible Button floats (position
+  absolute) over each chip: from the graph's bottom up, held by a spacer as
+  tall as the rows below, and from its left by one as wide as the room
+  before the chip, both in the graph's own pixels. Each float is only as
+  tall as that, or the last would cover every button. The graph is drawn
+  6% narrower than the pane estimate (which ran about 4% wide) and with
+  preserveAspectRatio none, so the app never makes it shorter and the
+  buttons stay on their chips at any width or screen. A Text colored
+  "transparent" is drawn white; #00000000 is invisible.

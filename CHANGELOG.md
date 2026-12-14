@@ -5,9 +5,9 @@ All notable changes are listed here. Versions follow
 
 ## Unreleased
 
-- **Expand** and **Fold** look like small buttons: blue text in a rounded
-  blue chip, the size of the labels beside them, and the row keeps its
-  height (#14).
+- **Expand** and **Fold** are small blue chips drawn in the graph, the size
+  of the HEAD label, and the graph is one drawing again: its lines no longer
+  break at a folded row, at any pane width (#14).
 
 ## 0.3.9 (2026-12-14)
 
