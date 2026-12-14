@@ -502,5 +502,8 @@ Later work is in the issues.
   took the pointer from the graph under them, so each float now draws the
   graph itself from its chip to the next chip (graphBand), and the graph
   under them only the rows above the first chip: every row is drawn once,
-  where the pointer is. A chip's own row is under its button and shows no
-  card. The Branches tab keeps the app's tooltip, whose lines are short.
+  where the pointer is. Each float starts at its chip's row and draws it,
+  and its button covers only the chip, placed from the graph's right edge,
+  so a folded row shows its card too. Where a card has no room for two
+  lines it is left out and the row keeps its <title>. The Branches tab
+  keeps the app's tooltip, whose lines are short.

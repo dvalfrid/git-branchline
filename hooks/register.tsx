@@ -88,8 +88,6 @@ const fullGroups = atom({ plugin: 'git-branchline', key: 'fullGroups' } as const
 const GROUP_LIMIT = 30
 /** The text of the invisible button over a chip drawn in the graph: the app draws "transparent" as plain text. */
 const INVISIBLE = '#00000000'
-/** The height of a chip drawn in the graph, in CSS pixels. */
-const CHIP_HEIGHT = 16
 
 /**
  * Pixels per pane cell on the desktop app, measured: a pane 76 cells wide
@@ -442,42 +440,42 @@ export const register: Register = (on, given) => {
       const whole = graphSvg(rows, layout, options)
       const runs = layout.rows.slice(0, whole.rows).flatMap((row, index) => (isRun(rows[row.row]!) ? [{ commit: rows[row.row]!, index }] : []))
       if (runs.length === 0) return <Svg source={whole.source} alt={whole.alt} width={whole.width} height={whole.height} isInteractive />
-      // Where each float begins: half the gap under its chip (16 px high,
-      // centred in its row) above its row's bottom, as the button is a little
-      // taller than the chip, measured.
-      const floatTop = (index: number) => (index + 1) * ROW - (ROW - CHIP_HEIGHT) / 4
       // The floats take the pointer from whatever lies under them, so each
-      // draws the graph itself from its chip down to the next chip, with
-      // those rows' tooltips, and the graph under them draws only the rows
-      // above the first chip: each row is drawn once, where the pointer is.
-      const graph = { ...whole, source: graphBand(rows, layout, whole.rows, options, { top: 0, bottom: floatTop(runs[0]!.index) }, { top: 0, height: whole.height }) }
-      const drawing = <Svg source={graph.source} alt={graph.alt} width={graph.width} height={graph.height} isInteractive />
+      // draws the graph itself, from its chip's row down to the next chip's,
+      // with those rows' tooltips, and the graph under them draws only the
+      // rows above the first chip: each row is drawn once, where the pointer is.
+      const graph = { ...whole, source: graphBand(rows, layout, whole.rows, options, { top: 0, bottom: runs[0]!.index * ROW }, { top: 0, height: whole.height }) }
       return (
         <Box position="relative" flexDirection="column">
-          {drawing}
+          <Svg source={graph.source} alt={graph.alt} width={graph.width} height={graph.height} isInteractive />
           {runs.map(({ commit, index }, k) => {
             const isFolded = commit.count !== undefined
-            const below = graph.height - floatTop(index)
-            const bandBottom = k + 1 < runs.length ? floatTop(runs[k + 1]!.index) : graph.height
-            const part = graphBand(rows, layout, whole.rows, options, { top: floatTop(index), bottom: bandBottom }, { top: floatTop(index), height: below })
+            const top = index * ROW
+            const bottom = k + 1 < runs.length ? runs[k + 1]!.index * ROW : graph.height
+            const part = graphBand(rows, layout, whole.rows, options, { top, bottom }, { top, height: graph.height - top })
+            const label = chipLabel(commit)!
             return (
-              <Box key={`run-${commit.id}`} position="absolute" bottom={0} left={0} right={0} flexDirection="column">
-                {/* Held from the graph's left edge by a spacer as wide as the
-                    room before the chip, so it follows the graph at any pane width. */}
-                <Box flexDirection="row" gap={0}>
-                <Svg source={`<svg xmlns="http://www.w3.org/2000/svg" width="${chipBox(chipLabel(commit)!, graph.width).x}" height="1"/>`} alt="" width={chipBox(chipLabel(commit)!, graph.width).x} height={1} />
-                <Button
-                  key={`${isFolded ? 'expand' : 'fold'}-${commit.id}`}
-                  plain
-                  onPress={() =>
-                    void update($, expandedRuns, list => (isFolded ? [...list, commit.id] : list.filter(id => id !== commit.id)))
-                  }
-                >
-                  <Text color={INVISIBLE} size="caption">{chipLabel(commit)!}</Text>
-                </Button>
+              // Held to the graph's bottom, as tall as the graph from this row
+              // down, and as wide as the graph (flex-start keeps it so).
+              <Box key={`run-${commit.id}`} position="absolute" bottom={0} left={0} alignItems="flex-start">
+                <Box position="relative">
+                  <Svg source={part} alt="" width={graph.width} height={graph.height - top} isInteractive />
+                  {/* The button covers only the chip, at the graph's right
+                      edge less its padding, so the rest of the row keeps its
+                      tooltip. */}
+                  <Box position="absolute" top={0} right={0} flexDirection="row" gap={0}>
+                    <Button
+                      key={`${isFolded ? 'expand' : 'fold'}-${commit.id}`}
+                      plain
+                      onPress={() =>
+                        void update($, expandedRuns, list => (isFolded ? [...list, commit.id] : list.filter(id => id !== commit.id)))
+                      }
+                    >
+                      <Text color={INVISIBLE} size="caption">{label}</Text>
+                    </Button>
+                    <Svg source={`<svg xmlns="http://www.w3.org/2000/svg" width="${graph.width - chipBox(label, graph.width).x - chipBox(label, graph.width).w}" height="1"/>`} alt="" width={graph.width - chipBox(label, graph.width).x - chipBox(label, graph.width).w} height={1} />
+                  </Box>
                 </Box>
-                {/* The graph from here to the next chip, as wide as the whole. */}
-                <Svg source={part} alt="" width={graph.width} height={below} isInteractive />
               </Box>
             )
           })}

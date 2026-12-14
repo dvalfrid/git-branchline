@@ -314,7 +314,7 @@ const draw = (commits: GraphCommit[], layout: Layout, rows: number, options: Gra
     out.push('</g>')
   }
   // Shown while the pointer is on its row.
-  if (tips.length > 0) out.push(`<style>${tips.map(tip => `svg:has(.r${tip.row}:hover) .t${tip.row}`).join(',')}{display:inline}</style>`)
+  if (tips.some(tip => tip.source)) out.push(`<style>${tips.filter(tip => tip.source).map(tip => `svg:has(.r${tip.row}:hover) .t${tip.row}`).join(',')}{display:inline}</style>`)
   out.push(...tips.map(tip => tip.source))
   if (band) out.push('</g>')
   out.push('</svg>')
@@ -343,6 +343,8 @@ const tipCard = (text: string, row: number, left: number, width: number, top: nu
   const above = row * ROW - top
   const room = Math.floor((Math.max(below, above) - 2 * TIP_PAD - 2) / TIP_LINE)
   const isCut = lines.length > Math.max(1, room)
+  // No room for two lines: no card, the row keeps the app's tooltip.
+  if (room < 2 && isCut) return { row, isCut, source: '' }
   if (isCut) lines = [...lines.slice(0, Math.max(1, room) - 1), '…']
   const height = lines.length * TIP_LINE + 2 * TIP_PAD
   const y = below >= height + 2 || below >= above ? (row + 1) * ROW + 1 : row * ROW - height - 1

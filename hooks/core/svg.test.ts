@@ -76,9 +76,13 @@ test('hovering a row shows its commit, and a folded row lists its commits', () =
   const { source } = graphSvg(rows, layoutGraph(rows, 'd'))
   // Each row has its own card, shown while the pointer is on the row, and no
   // <title>: the app joins a title's lines into one long line.
-  expect(source.match(/<g class="tip t\d+">/g)).toHaveLength(3)
-  expect(source).toContain('svg:has(.r1:hover) .t1')
+  expect(source).toContain('<g class="tip t0">')
+  expect(source).toContain('svg:has(.r0:hover) .t0')
   expect(source).not.toContain('<g class="r r0"><title>')
+  // The folded row's list has no room in a drawing three rows high: no
+  // card, and the app's tooltip instead.
+  expect(source).not.toContain('<g class="tip t1">')
+  expect(source).toContain('<g class="r r1"><title>')
   expect(source).toContain('HEAD -&gt; main')
 
   // A long subject breaks inside the card, which stays inside the drawing.

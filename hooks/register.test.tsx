@@ -202,9 +202,13 @@ test('quiet stretches fold when they do not fit, and one expands with a press', 
 
   // A short pane folds by itself.
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop', props: { ...PANE.props, scroll: { offset: 0, bodyRows: 10 } } })
-  // The graph is one drawing, its first Svg; the rest are the invisible
-  // spacers that hold each button to its row.
-  const graph = async () => (await ui.findAll({ type: 'Svg' }))[0]!.props as { alt: string; source: string }
+  // The graph is its first Svg and, from each chip down, the Svg of the
+  // float that holds that chip's invisible button.
+  const graph = async () => {
+    const svgs = (await ui.findAll({ type: 'Svg' })).map(svg => svg.props as { alt: string; source: string })
+    // The graph's rows above the first chip, and each float's rows from its chip down.
+    return { alt: svgs[0]!.alt, source: svgs.map(svg => svg.source).join('') }
+  }
   expect((await graph()).alt).toBe('Commit graph: 3 rows (9 commits, quiet stretches folded) on 1 lane.')
   // Expand is drawn in the graph as a chip, the row's text kept clear of it.
   expect((await graph()).source).toContain('7 commits')
