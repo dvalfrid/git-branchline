@@ -5,6 +5,8 @@ All notable changes are listed here. Versions follow
 
 ## Unreleased
 
+## 0.3.8 (2026-12-14)
+
 - The README lists Branchline's hooks and what each does, which `git`
   commands take a branch name and how, and what it reads of the
   conversation (only the command text of Bash and PowerShell calls).
