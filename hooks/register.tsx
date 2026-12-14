@@ -344,11 +344,11 @@ export const register: Register = (on, given) => {
     const width = graphWidth(e.props.bodyColumns)
     const branchesWidth = stripWidth(e.props.bodyColumns)
 
-    // One row under the headline: the tabs, then (on the Graph tab) the two
-    // settings as check boxes, kept between sessions.
-    const onGraph = tab === 'graph' && shot.commits.length > 0 && e.surface !== 'mobile'
+    // One row under the headline, the same at every width: the tabs on the
+    // left, and the settings behind a gear on the right.
     const toolbar = (
-      <Box flexDirection="row" flexWrap="wrap" columnGap={1} rowGap={1}>
+      <Box flexDirection="row" justifyContent="space-between" alignItems="center" columnGap={1}>
+        <Box flexDirection="row" flexWrap="wrap" columnGap={1} rowGap={1} alignItems="center">
         {(['graph', 'branches'] as const).map(id => (
           <Button
             key={`tab-${id}`}
@@ -358,33 +358,20 @@ export const register: Register = (on, given) => {
             {id === 'graph' ? 'Graph' : `Branches (${shot.branches.length})`}
           </Button>
         ))}
-        {onGraph && (
-          // Checked folds when the graph does not fit (or always, if the
-          // userConfig default says so); unchecked never folds.
-          <Button
-            key="fold"
-            plain
-            dimColor={chosen.fold === 'never'}
-            onPress={press => void setPref($, { fold: chosen.fold === 'never' ? 'auto' : 'never' }, press.surface).catch(() => undefined)}
-          >
-            {`${chosen.fold === 'never' ? '☐' : '☑'} Fold quiet stretches`}
-          </Button>
-        )}
-        {onGraph && (
-          <Button
-            key="tag-only"
-            plain
-            dimColor={!chosen.tagOnly}
-            onPress={press => void setPref($, { tagOnly: !chosen.tagOnly }, press.surface).catch(() => undefined)}
-          >
-            {`${chosen.tagOnly ? '☑' : '☐'} Show tag-only commits`}
-          </Button>
-        )}
         {e.props.isFocused && e.surface !== 'terminal' && (
           // While the pane holds the keyboard, the desktop app can stop
           // scrolling short of the top; Esc hands the keyboard back.
           <Text key="esc-hint" dimColor>Esc to scroll freely</Text>
         )}
+        </Box>
+        {/* Pressed again, it goes back to the graph. */}
+        <Button
+          key="tab-settings"
+          variant={tab === 'settings' ? 'primary' : 'secondary'}
+          onPress={() => void update($, view, current => (current === 'settings' ? 'graph' : 'settings'))}
+        >
+          ⚙
+        </Button>
       </Box>
     )
 
@@ -401,9 +388,53 @@ export const register: Register = (on, given) => {
           </Box>
         )}
         {toolbar}
-        {tab === 'graph' ? graphTab() : branchesTab()}
+        {tab === 'graph' ? graphTab() : tab === 'branches' ? branchesTab() : settingsTab()}
       </Box>
     )
+
+    /** Each setting with what it does and its choices, the chosen one marked. Kept between sessions. */
+    function settingsTab() {
+      const setting = (title: string, about: string, choices: { key: string; label: string; isOn: boolean; change: Partial<Prefs> }[]) => (
+        <Box key={`setting-${title}`} flexDirection="column">
+          <Text weight="medium">{title}</Text>
+          <Text dimColor>{about}</Text>
+          <Box flexDirection="row" flexWrap="wrap" columnGap={1} rowGap={1} marginTop={1}>
+            {choices.map(choice => (
+              <Button
+                key={choice.key}
+                variant={choice.isOn ? 'primary' : 'secondary'}
+                onPress={press => void setPref($, choice.change, press.surface).catch(() => undefined)}
+              >
+                {choice.label}
+              </Button>
+            ))}
+          </Box>
+        </Box>
+      )
+      return (
+        <Box flexDirection="column" gap={2}>
+          {setting(
+            'Fold quiet stretches',
+            'Runs of commits with no branch, tag or merge become one row, with Expand to open it. Auto folds only when the graph does not fit the pane.',
+            (['auto', 'always', 'never'] as const).map(fold => ({
+              key: `fold-${fold}`,
+              label: fold === 'auto' ? 'Auto' : fold === 'always' ? 'Always' : 'Never',
+              isOn: chosen.fold === fold,
+              change: { fold },
+            })),
+          )}
+          {setting(
+            'Show tag-only commits',
+            'Commits that only a tag keeps, on no branch, such as an old release. Showing them reads every ref.',
+            [
+              { key: 'tag-only-hide', label: 'Hide', isOn: !chosen.tagOnly, change: { tagOnly: false } },
+              { key: 'tag-only-show', label: 'Show', isOn: chosen.tagOnly, change: { tagOnly: true } },
+            ],
+          )}
+          <Text dimColor>A change here is kept for you between sessions. The plugin's options are the defaults.</Text>
+        </Box>
+      )
+    }
 
     function graphTab() {
       if (shot.state !== 'ok' || shot.commits.length === 0) return <Text dimColor>No commits yet.</Text>

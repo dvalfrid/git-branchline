@@ -546,12 +546,12 @@ const nineCommits = (on: On) => {
   })
 }
 
-test('with folding set to never, a short pane draws every commit; the settings sit beside the tabs', { options: { foldQuietStretches: 'never' } }, async ($, on) => {
+test('with folding set to never, a short pane draws every commit; the toolbar holds the tabs and a gear', { options: { foldQuietStretches: 'never' } }, async ($, on) => {
   nineCommits(on)
   await $.command.run(BRANCHLINE)
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop', props: { ...PANE.props, scroll: { offset: 0, bodyRows: 10 } } })
   expect(((await ui.find({ type: 'Svg' }))?.props as { alt: string }).alt).toBe('Commit graph: 9 commits on 1 lane.')
-  expect((await ui.findAll({ type: 'Button' })).map(button => button.text)).toEqual(['Graph', 'Branches (1)', '☐ Fold quiet stretches', '☐ Show tag-only commits'])
+  expect((await ui.findAll({ type: 'Button' })).map(button => button.text)).toEqual(['Graph', 'Branches (1)', '⚙'])
   await ui.unmount()
 })
 
@@ -577,12 +577,16 @@ test('the settings changed in the pane are kept for later sessions', async ($, o
   storeIn(on, kept)
   await $.command.run(BRANCHLINE)
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
-  await ui.press({ key: 'fold' })
-  await ui.press({ key: 'tag-only' })
+  // The Settings tab lists each setting, its choices as buttons.
+  await ui.press({ key: 'tab-settings' })
+  expect((await ui.find({ key: 'fold-auto' }))?.props.variant).toBe('primary')
+  await ui.press({ key: 'fold-never' })
+  await ui.press({ key: 'tag-only-show' })
   await settle()
   expect(kept.get('prefs')).toEqual({ fold: 'never', tagOnly: true })
-  expect((await ui.find({ key: 'fold' }))?.text).toBe('☐ Fold quiet stretches')
-  expect((await ui.find({ key: 'tag-only' }))?.text).toBe('☑ Show tag-only commits')
+  expect((await ui.find({ key: 'fold-never' }))?.props.variant).toBe('primary')
+  expect((await ui.find({ key: 'fold-auto' }))?.props.variant).toBe('secondary')
+  expect((await ui.find({ key: 'tag-only-show' }))?.props.variant).toBe('primary')
   await ui.unmount()
 })
 

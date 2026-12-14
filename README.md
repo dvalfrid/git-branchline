@@ -19,8 +19,8 @@ Git client.
   marked, and a card on hover with the commit, its refs and a folded row's
   commits, its lines broken to fit the pane. Long quiet stretches fold into
   one row when the graph does not fit; **Expand**, a small chip on a folded
-  row, shows its commits, and **Fold** folds them again. Commits only a tag keeps are hidden; two check
-  boxes change both (see Settings).
+  row, shows its commits, and **Fold** folds them again. Commits only a tag
+  keeps are hidden; the settings behind **⚙** change both (see Settings).
 - **Branches tab**: branches grouped as Active, Local and remote, Remote only
   and Old local, with age, ahead/behind bars and status, the first 30 of a
   group at a time. Open a branch to see its commits and most changed files,
@@ -305,8 +305,8 @@ the same way and stops at the same error.
 
 ## Settings
 
-Two settings, kept between sessions. Change them with the two check boxes
-beside the tabs in the pane. Their defaults are the plugin's options, set
+Two settings, kept between sessions. Change them behind **⚙** at the right
+of the pane's tabs, where each is listed with what it does. Their defaults are the plugin's options, set
 with `claude plugin configure git-branchline@git-branchline` (stored under
 `pluginConfigs` in `~/.claude/settings.json`); a change made in the pane wins
 over them:
@@ -316,9 +316,8 @@ over them:
 | `foldQuietStretches` | `auto` (only when the graph does not fit), `always`, `never` | `auto` |
 | `showTagOnlyCommits` | `true`, `false` | `false` |
 
-Unchecked, **Fold quiet stretches** never folds; checked, it folds when the
-graph does not fit (`auto`), or always if the default says `always`. A
-folded row lists its commits when you hover it, and **Expand** on it shows
+**Fold quiet stretches** is Auto (folds when the graph does not fit), Always
+or Never, and **Show tag-only commits** is Hide or Show. A folded row lists its commits when you hover it, and **Expand** on it shows
 them in the graph.
 
 ## Develop

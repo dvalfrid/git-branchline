@@ -39,7 +39,7 @@ export type PendingDelete = { names: string[]; isBulk: boolean }
 export type Notice = { text: string; isError: boolean }
 
 /** The pane's tabs. */
-export type View = 'graph' | 'branches'
+export type View = 'graph' | 'branches' | 'settings'
 
 export type Tag = { name: string; sha: string }
 

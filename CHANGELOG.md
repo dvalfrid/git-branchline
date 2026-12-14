@@ -5,6 +5,10 @@ All notable changes are listed here. Versions follow
 
 ## Unreleased
 
+- The settings moved behind a gear at the right of the tabs, each with what
+  it does: Fold quiet stretches as Auto, Always or Never (Always was only
+  in the plugin's options before), Show tag-only commits as Hide or Show.
+  The toolbar looks the same at every width (#16).
 - **Expand** and **Fold** are small blue chips drawn in the graph, the size
   of the HEAD label, and the graph is one drawing again: its lines no longer
   break at a folded row, at any pane width (#14).

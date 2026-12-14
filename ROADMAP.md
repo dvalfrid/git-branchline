@@ -507,3 +507,8 @@ Later work is in the issues.
   so a folded row shows its card too. Where a card has no room for two
   lines it is left out and the row keeps its <title>. The Branches tab
   keeps the app's tooltip, whose lines are short.
+- 2026-12-14 (#16): the two check boxes beside the tabs wrapped onto a
+  line of their own in a narrow pane, at different places by width. The
+  settings moved behind a gear (⚙) at the toolbar's right, a view of their
+  own with each setting's text and its choices as buttons; the toolbar
+  holds only the tabs. Pressing the gear again goes back to the graph.
