@@ -5,6 +5,9 @@ All notable changes are listed here. Versions follow
 
 ## Unreleased
 
+- The README says why the pane does not show when you follow a session on
+  another computer through Remote Control, from the desktop app too, and
+  what to do instead (#19).
 - Choose what each row of the graph shows, behind the gear under **Show in
   the graph**: author, date, tags and remote branches, each a check box with
   what it does, beside Tag-only commits. The tooltip keeps everything, a row with neither author nor date gives the

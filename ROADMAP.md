@@ -537,3 +537,7 @@ Later work is in the issues.
   is drawn; "true"/"false" written as text in userConfig are read; and in
   VS Code, whose font is not measured, the fade before the author and date
   starts at the layout's wider 6.6 px per character.
+- 2026-12-15 (#19): the desktop app shows no pane either when it follows a
+  session on another computer through Remote Control, as the mobile app
+  does not: `/branchline` answers, the side area stays empty. The README's
+  known issue now covers both, with a FAQ entry on what to do instead.

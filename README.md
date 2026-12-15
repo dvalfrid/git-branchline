@@ -221,12 +221,30 @@ claude plugin marketplace remove git-branchline
 - In VS Code, a pane cannot be scrolled from code
   ([anthropics/claude-code#104733](https://github.com/anthropics/claude-code/issues/104733)).
   Branchline has not been tried there yet.
-- In the Claude mobile app, following a session on your computer through
-  Remote Control, `/branchline` works (it answers "Branchline updated.") but
-  the pane is not shown: the app has no place for a mod's pane there. Use the
-  desktop app or the terminal to see it.
+- Following a session on another computer through Remote Control, in the
+  Claude mobile app or in the desktop app, `/branchline` works (it answers
+  "Branchline updated.") but the pane is not shown: the app has no place for
+  a mod's pane there. See the [FAQ](#the-pane-does-not-show-in-a-session-on-another-computer).
 
 ## FAQ
+
+### The pane does not show in a session on another computer
+
+`/branchline` answers "Branchline updated.", but no pane opens, and the side
+area has no tab for it. This happens when the session runs on another
+computer and you follow it through Remote Control: from the desktop app on
+your laptop, say, while the session runs on your desktop computer, or from
+the mobile app.
+
+Branchline runs in Claude Code on the computer that runs the session, and
+it does read the repository there. The pane would be drawn by the app in
+front of you, which has no place for a mod's pane in a session from another
+computer. Branchline cannot change that. To see the history:
+
+- Run the session on the computer in front of you, in a clone of the
+  repository there.
+- Or, on the other computer, run `claude` in a terminal: Branchline draws
+  its graph as text there.
 
 ### The pane does not open, or "hooks module did not load"
 
