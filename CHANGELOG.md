@@ -5,6 +5,10 @@ All notable changes are listed here. Versions follow
 
 ## Unreleased
 
+- `/branchline` says what it did: "Branchline opened its pane with the
+  latest history.", or, where the app shows no pane, that it read the
+  history and why there is no pane. It used to say "Branchline updated.",
+  which read as a new version (#28).
 - The README says that the pane is often not shown in Claude Code on the
   web, with a FAQ entry on what to do instead (#27).
 - The README and the website say how to install Git, for those who do not have it (#26).

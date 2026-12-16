@@ -559,3 +559,8 @@ Later work is in the issues.
   session (no repository) and not in another (a repository on main), with
   no Plugin entry in the side area's + menu. Documented as a known issue
   and in the FAQ, as for Remote Control (#19).
+- 2026-12-16 (#28): /branchline answers from the result of $.ui.open:
+  "opened its pane with the latest history" when placed, else that it read
+  the history and the app's reason. "Branchline updated." read as a new
+  version. In the web and Remote Control cases the app may still report the
+  pane as placed; the FAQ does not quote the reply.

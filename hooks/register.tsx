@@ -1,5 +1,5 @@
 import { atom, read, update } from 'claude-code'
-import type { EngineInterface, PluginOptions, Register } from 'claude-code'
+import type { EngineInterface, PluginOptions, Register, UiOpenResult } from 'claude-code'
 
 import type { Branch, BranchDetails, BranchGroup, FoldMode, Notice, PendingDelete, Snapshot, View } from '../types'
 import { compactCommits, type GraphCommit } from './core/compact'
@@ -206,9 +206,10 @@ const watch = ($: EngineInterface): Watcher =>
 const paneUp = atom({ plugin: 'git-branchline', key: 'paneUp' } as const, false)
 
 /** Opens (or brings back) the pane and remembers that it is up. */
-const showPane = async ($: EngineInterface): Promise<void> => {
-  await $.ui.open({ id: PANE, title: TITLE })
+const showPane = async ($: EngineInterface): Promise<UiOpenResult> => {
+  const opened = await $.ui.open({ id: PANE, title: TITLE })
   await update($, paneUp, () => true)
+  return opened
 }
 
 // The pane opens by itself once per load: at session start when a surface is
@@ -276,10 +277,12 @@ export const register: Register = (on, given) => {
 
   on('command.run', { command: 'branchline' }, async $ => {
     await loadPrefs($).catch(() => undefined)
-    await showPane($)
+    const opened = await showPane($)
     await watch($).check(true)
 
-    return { text: 'Branchline updated.' }
+    // Say what happened: "updated" read as if a new version was installed (#28).
+    if (opened.isPlaced) return { text: 'Branchline opened its pane with the latest history.' }
+    return { text: `Branchline read the history, but this app shows no pane here (${opened.reason}).` }
   })
 
   // Closed by the person (or dropped by a reload): the row above the prompt comes back.

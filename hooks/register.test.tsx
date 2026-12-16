@@ -97,13 +97,22 @@ const fakeGit = (argv: readonly string[]): ProcessRunResult => {
   return ran(1, '', `unexpected: ${args}`)
 }
 
+test('/branchline says so when the app shows no pane', async ($, on) => {
+  on('command.register', () => ({ value: { command: 'branchline' } }))
+  on('ui.open', () => ({ value: { isPlaced: false, reason: 'no surface is attached' } }))
+  on('process.run', (_, e) => ({ value: fakeGit(e.argv) }))
+
+  const { text } = await $.command.run(BRANCHLINE)
+  expect(text).toBe('Branchline read the history, but this app shows no pane here (no surface is attached).')
+})
+
 test('the pane shows the branches in groups, on every surface', async ($, on) => {
   on('command.register', () => ({ value: { command: 'branchline' } }))
   on('ui.open', () => ({ value: { isPlaced: true } }))
   on('process.run', (_, e) => ({ value: fakeGit(e.argv) }))
 
   const { text } = await $.command.run(BRANCHLINE)
-  expect(text).toBe('Branchline updated.')
+  expect(text).toBe('Branchline opened its pane with the latest history.')
 
   for (const surface of ['terminal', 'desktop', 'vscode', 'mobile'] as const) {
     const ui = await $.ui.mount({ ...PANE, surface })

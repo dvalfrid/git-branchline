@@ -256,7 +256,7 @@ claude plugin marketplace remove git-branchline
   Branchline has not been tried there yet.
 - Following a session on another computer through Remote Control, in the
   Claude mobile app or in the desktop app, `/branchline` works (it answers
-  "Branchline updated.") but the pane is not shown: the app has no place for
+  that it read the history) but the pane is not shown: the app has no place for
   a mod's pane there. See the [FAQ](#the-pane-does-not-show-in-a-session-on-another-computer).
 - In Claude Code on the web (claude.ai/code), `/branchline` works but the
   pane is often not shown: the web app placed it in one cloud session and not
@@ -266,8 +266,8 @@ claude plugin marketplace remove git-branchline
 
 ### The pane does not show in a session on another computer
 
-`/branchline` answers "Branchline updated.", but no pane opens, and the side
-area has no tab for it. This happens when the session runs on another
+`/branchline` answers that it read the history, but no pane opens, and the
+side area has no tab for it. This happens when the session runs on another
 computer and you follow it through Remote Control: from the desktop app on
 your laptop, say, while the session runs on your desktop computer, or from
 the mobile app.
@@ -284,8 +284,8 @@ computer. Branchline cannot change that. To see the history:
 
 ### The pane does not show in Claude Code on the web
 
-`/branchline` answers "Branchline updated.", but no pane opens, and the side
-area's + menu has only Changes, Files and Side chat. This happens in Claude
+`/branchline` answers that it read the history, but no pane opens, and the
+side area's + menu has only Changes, Files and Side chat. This happens in Claude
 Code on the web (claude.ai/code), in a cloud session.
 
 Branchline runs in the cloud session and reads its repository, and it asks
