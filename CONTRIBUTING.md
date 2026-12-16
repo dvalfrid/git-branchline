@@ -66,6 +66,19 @@ wanted, and later the cause and the fix. The commit that does the work says
 4. Record a decision or a ticked step in `ROADMAP.md` in the same commit, and
    add a line to `CHANGELOG.md` under Unreleased.
 
+## The website
+
+The website, [git-branchline.codeby.se](https://git-branchline.codeby.se/),
+is served by GitHub Pages from the `gh-pages` branch, not from `main`:
+commit changes to the website there. Its screenshots live there too, and
+the README shows them from the website's address.
+
+The reason: the plugin is the whole of `main`, and the plugin directory
+refuses an update whose images differ from the published version's (it
+cannot check images). So the images on `main` (`docs/`, `assets/`, the
+icon) stay as they are. Change one only with a reason, and expect the
+directory to hold that version for a reviewer.
+
 ## Releases
 
 Work lands on `main` without reaching anyone who installed the plugin: the

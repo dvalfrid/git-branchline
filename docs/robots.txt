@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://git-branchline.codeby.se/sitemap.xml

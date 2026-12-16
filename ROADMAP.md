@@ -541,3 +541,11 @@ Later work is in the issues.
   session on another computer through Remote Control, as the mobile app
   does not: `/branchline` answers, the side area stays empty. The README's
   known issue now covers both, with a FAQ entry on what to do instead.
+- 2026-12-16 (#22, #23): the directory refused every version after 0.3.9.
+  #22: the README said a version reaches the directory "after Anthropic has
+  checked it", which reads as Anthropic's backing; it says "the Claude
+  plugin directory" now. #23: in an update every image must be as in the
+  live version, or all must go, and the website's new screenshots were in
+  docs/ on main, so part of the plugin. The website moved to the gh-pages
+  branch (Pages source gh-pages /), main keeps 0.3.9's images, and the
+  README shows the new screenshots from the website's address.

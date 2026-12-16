@@ -5,6 +5,9 @@ All notable changes are listed here. Versions follow
 
 ## Unreleased
 
+- The website moved to the `gh-pages` branch, and the README shows its
+  screenshots from the website. The plugin keeps the images of 0.3.9, which
+  the plugin directory needs to accept an update (#23).
 - The README and the website say that Branchline is in the Claude plugin
   directory, and how to add it from there (#21, #22).
 ## 0.4.1 (2026-12-16)

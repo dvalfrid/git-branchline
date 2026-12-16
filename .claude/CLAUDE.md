@@ -158,6 +158,12 @@ teal `#1D9E75`, coral `#D85A30`, purple `#7F77DD`, pink `#D4537E`, blue `#378ADD
   permission prompts.
 - Keep `ROADMAP.md` current: tick steps and write decisions there in the same
   commit, and add user-visible changes to `CHANGELOG.md`.
+- The website is served from the `gh-pages` branch, not from `main`, and its
+  screenshots live there (#23). The plugin directory refuses an update whose
+  images differ from the published version's, so never add, change or
+  remove an image on `main` (`docs/`, `assets/`, the icon) without the
+  maintainers deciding to; the README shows screenshots from the website's
+  address.
 - Releases go through the Release workflow (`gh workflow run release.yml -f
   version=X.Y.Z`), which runs `scripts/release.mjs` (see CONTRIBUTING.md).
   The marketplace entry points at a release tag, so work on `main` reaches
