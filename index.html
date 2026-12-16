@@ -101,6 +101,35 @@ code{font-family:var(--mono);font-size:.92em}
 p code,li code{background:#ffffff12;padding:1px 6px;border-radius:5px}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
 .steps .card ol{margin:10px 0 0;padding-left:20px;color:var(--dim);font-size:15.5px}
+.add{display:inline-flex;align-items:center;gap:10px;margin:30px auto 0;padding:14px 26px;border-radius:12px;font-weight:650;font-size:17px;text-decoration:none;color:#fff;background:linear-gradient(90deg,var(--teal),var(--purple));box-shadow:0 8px 28px #7F77DD33;transition:transform .15s,box-shadow .15s}
+.add:hover{transform:translateY(-1px);box-shadow:0 10px 34px #7F77DD55}
+.add svg{width:18px;height:18px}
+.or{display:flex;align-items:center;gap:14px;max-width:680px;margin:22px auto 0;color:var(--dim);font-size:14px}
+.or::before,.or::after{content:'';flex:1;height:1px;background:var(--line)}
+.or + .install{margin-top:14px}
+.tabs{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.tabs > input{position:absolute;opacity:0;pointer-events:none}
+.tabbar{display:flex;gap:4px;padding:6px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabbar label{flex:1;text-align:center;white-space:nowrap;padding:10px 14px;border-radius:10px;color:var(--dim);font-weight:600;font-size:15px;cursor:pointer}
+.tabbar label:hover{color:var(--fg);background:#ffffff08}
+.tabbar small{font-weight:500;font-size:12px;color:var(--teal);margin-left:6px}
+.panel{display:none;padding:26px}
+#t-app:checked ~ .tabbar [for=t-app],#t-term:checked ~ .tabbar [for=t-term],#t-git:checked ~ .tabbar [for=t-git]{background:var(--bg);color:var(--fg)}
+#t-app:focus-visible ~ .tabbar [for=t-app],#t-term:focus-visible ~ .tabbar [for=t-term],#t-git:focus-visible ~ .tabbar [for=t-git]{outline:2px solid var(--purple)}
+#t-app:checked ~ .p-app,#t-term:checked ~ .p-term,#t-git:checked ~ .p-git{display:block}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:0;padding:0;list-style:none;counter-reset:n}
+.tiles li{counter-increment:n;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px 16px 18px;font-size:15.5px;line-height:1.45}
+.tiles li::before{content:counter(n);display:grid;place-items:center;width:28px;height:28px;margin-bottom:10px;border-radius:50%;font:700 14px var(--sans);color:var(--bg);background:var(--c,var(--teal))}
+.tiles li span{display:block;color:var(--dim);font-size:14px;margin-top:2px}
+.cmd{margin:0 0 12px;max-width:none}
+.cmd + .cmd{margin-top:0}
+.label{margin:0 0 8px;color:var(--dim);font-size:14px}
+.note{margin:18px 0 0;color:var(--dim);font-size:14px}
+.note a{color:var(--fg)}
+@media (max-width:520px){.tabbar label{padding:10px 6px;font-size:14px}.tabbar small{display:none}.add{font-size:15.5px;padding:13px 18px}.panel{padding:18px}}
+.install code{scrollbar-width:none}
+.install code::-webkit-scrollbar{display:none}
+@media (max-width:760px){.install code{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}}
 pre{margin:12px 0 0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 var(--mono)}
 .safe{display:flex;gap:18px;align-items:flex-start;background:linear-gradient(135deg,#1D9E7522,#7F77DD14);border:1px solid #1D9E7555;border-radius:14px;padding:24px}
 .safe .mark{flex:none;width:40px;height:40px;border-radius:50%;border:3px solid var(--amber);display:grid;place-items:center}
@@ -128,7 +157,8 @@ footer a{color:var(--dim)}
       <img class="logo" src="icon.png" alt="Branchline icon">
       <h1>Your Git history,<br><span>live beside the chat</span></h1>
       <p class="lede">Branchline is a Claude Code plugin that draws your repository's branches, tags and <code>HEAD</code> in a pane next to the conversation, and shows how every branch stands against <code>main</code>. It updates by itself as you and Claude commit, merge and switch.</p>
-      <p class="lede" style="margin-top:22px">In the Claude plugin directory: search for <strong>Branchline</strong> under <a href="https://claude.ai/customize/plugins">Customize → Plugins</a> and press <strong>Add</strong>. Or, from a Claude Code terminal:</p>
+      <a class="add" href="https://claude.ai/customize/plugins">Add from the Claude plugin directory <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>
+      <div class="or">or in a Claude Code terminal</div>
       <div class="install">
         <code id="cmd">/plugin install git-branchline --marketplace dvalfrid/git-branchline</code>
         <button class="copy" data-copy="cmd">Copy</button>
@@ -236,23 +266,39 @@ footer a{color:var(--dim)}
   <section id="install">
     <h2>Install</h2>
     <p class="sub">Requires Git on <code>PATH</code>. Git 2.41 or later is fastest.</p>
-    <div class="steps">
-      <div class="card" style="--c:var(--amber)"><h3>Claude plugin directory</h3>
-        <ol><li>In the Claude app, open <a href="https://claude.ai/customize/plugins"><strong>Customize</strong> → <strong>Plugins</strong></a>, or run <code>/plugin</code> in a Claude Code terminal and go to <strong>Discover</strong>.</li><li>Search for <strong>Branchline</strong>.</li><li>Press <strong>Add</strong>, or install it.</li></ol>
-        <p style="margin:10px 0 0;font-size:14px">New versions reach the directory a while after their release here. The ways below give you the newest release at once.</p>
+    <div class="tabs">
+      <input type="radio" name="how" id="t-app" checked>
+      <input type="radio" name="how" id="t-term">
+      <input type="radio" name="how" id="t-git">
+      <div class="tabbar" role="tablist">
+        <label for="t-app">Claude app<small>easiest</small></label>
+        <label for="t-term">Terminal</label>
+        <label for="t-git">From GitHub</label>
       </div>
-      <div class="card"><h3>Claude Code terminal</h3>
-        <pre>/plugin install git-branchline --marketplace dvalfrid/git-branchline</pre>
-        <ol><li>Answer <code>y</code> to add the marketplace.</li><li>Pick user scope to load it in every session.</li></ol>
+      <div class="panel p-app">
+        <ol class="tiles">
+          <li>Open <a href="https://claude.ai/customize/plugins"><strong>Customize → Plugins</strong></a><span>in the Claude app or on claude.ai</span></li>
+          <li>Search for <strong>Branchline</strong><span>in the plugin directory</span></li>
+          <li>Press <strong>Add</strong><span>it reaches Claude Code through your account</span></li>
+        </ol>
       </div>
-      <div class="card" style="--c:var(--coral)"><h3>Claude desktop app</h3>
-        <ol><li>Open <strong>Plugins</strong> (in the left sidebar, or under <strong>Settings</strong>) → <strong>Add</strong> → <strong>Add marketplace</strong> → <strong>Add from a repository</strong>.</li><li>Enter <code>dvalfrid/git-branchline</code> and press <strong>Sync</strong>.</li><li>In the <strong>Directory</strong>, pick <strong>Branchline</strong>, then <strong>Install</strong> → <strong>Install for me</strong>.</li></ol><p style="margin:10px 0 0;font-size:14px"><a href="https://github.com/dvalfrid/git-branchline#install">Step by step, with pictures</a></p>
+      <div class="panel p-term">
+        <p class="label">At the prompt of Claude Code</p>
+        <div class="install cmd"><code id="cmd-term">/plugin install git-branchline --marketplace dvalfrid/git-branchline</code><button class="copy" data-copy="cmd-term">Copy</button></div>
+        <p class="label">Or from a shell</p>
+        <div class="install cmd"><code id="cmd-shell">claude plugin install git-branchline --marketplace dvalfrid/git-branchline</code><button class="copy" data-copy="cmd-shell">Copy</button></div>
+        <p class="note">Answer <code>y</code> to add the marketplace, and pick user scope to have it in every session.</p>
       </div>
-      <div class="card" style="--c:var(--purple)"><h3>From a shell</h3>
-        <pre>claude plugin install git-branchline --marketplace dvalfrid/git-branchline</pre>
+      <div class="panel p-git" style="--c:var(--coral)">
+        <ol class="tiles">
+          <li><strong>Plugins → Add → Add marketplace</strong><span>in the Claude desktop app</span></li>
+          <li>Enter <code>dvalfrid/git-branchline</code><span>and press Sync</span></li>
+          <li>Pick <strong>Branchline</strong><span>then Install → Install for me</span></li>
+        </ol>
+        <p class="note">Gets each release the day it ships. <a href="https://github.com/dvalfrid/git-branchline#install">Step by step, with pictures</a></p>
       </div>
     </div>
-    <p class="sub" style="margin-top:20px">A new release reaches you when you run <code>claude plugin update git-branchline@git-branchline</code> and restart Claude Code, or by itself if you turn on auto-update for the marketplace. After an update Branchline says so once, with a link to what is new. Needs Claude Code 2.1.284 or later; see the <a href="https://github.com/dvalfrid/git-branchline#known-issues">known issues</a> and the <a href="https://github.com/dvalfrid/git-branchline#faq">FAQ</a>.</p>
+    <p class="note" style="margin-top:20px">Needs Claude Code 2.1.284 or later. New versions arrive with plugin updates, and Branchline says once what is new. See the <a href="https://github.com/dvalfrid/git-branchline#known-issues">known issues</a> and the <a href="https://github.com/dvalfrid/git-branchline#faq">FAQ</a>.</p>
   </section>
 
   <footer>
