@@ -5,6 +5,9 @@ All notable changes are listed here. Versions follow
 
 ## Unreleased
 
+- The short description, shown in the plugin directory, says what Branchline
+  is for and that it never changes the repository without asking (#20).
+
 ## 0.4.0 (2026-12-16)
 
 - The README says why the pane does not show when you follow a session on

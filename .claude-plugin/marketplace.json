@@ -9,7 +9,7 @@
     {
       "name": "git-branchline",
       "displayName": "Branchline",
-      "description": "A live Git history pane beside the chat: branches, tags, HEAD, and how each branch stands against main",
+      "description": "See your repository's Git history live beside the chat: a branch graph with tags and HEAD, how each branch stands against main, and which merged branches can go. It updates by itself and never changes the repository without asking.",
       "source": {
         "source": "github",
         "repo": "dvalfrid/git-branchline",
