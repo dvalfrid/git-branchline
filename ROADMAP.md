@@ -554,3 +554,8 @@ Later work is in the issues.
   The Release workflow now moves a release branch to each release commit,
   and the directory follows release. It starts at 7f84cef, the live
   version. Auto-publish can then be on: only releases reach it.
+- 2026-12-16 (#27): Claude Code on the web runs the mod in a cloud
+  session, and /branchline answers, but the web app placed the pane in one
+  session (no repository) and not in another (a repository on main), with
+  no Plugin entry in the side area's + menu. Documented as a known issue
+  and in the FAQ, as for Remote Control (#19).

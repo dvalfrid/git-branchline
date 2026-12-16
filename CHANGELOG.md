@@ -5,6 +5,8 @@ All notable changes are listed here. Versions follow
 
 ## Unreleased
 
+- The README says that the pane is often not shown in Claude Code on the
+  web, with a FAQ entry on what to do instead (#27).
 - The README and the website say how to install Git, for those who do not have it (#26).
 - A release also moves the `release` branch, which the Claude plugin
   directory follows, so only releases reach the directory (#24).
