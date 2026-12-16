@@ -5,6 +5,8 @@ All notable changes are listed here. Versions follow
 
 ## Unreleased
 
+## 0.4.1 (2026-12-16)
+
 - The short description, shown in the plugin directory, says what Branchline
   is for and that it never changes the repository without asking (#20).
 
