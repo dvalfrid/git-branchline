@@ -5,6 +5,8 @@ All notable changes are listed here. Versions follow
 
 ## Unreleased
 
+## 0.4.0 (2026-12-16)
+
 - The README says why the pane does not show when you follow a session on
   another computer through Remote Control, from the desktop app too, and
   what to do instead (#19).
