@@ -5,8 +5,8 @@ All notable changes are listed here. Versions follow
 
 ## Unreleased
 
-- The README and the website say that Branchline is listed in Anthropic's
-  plugin directory, and how to add it from there (#21).
+- The README and the website say that Branchline is in the Claude plugin
+  directory, and how to add it from there (#21, #22).
 ## 0.4.1 (2026-12-16)
 
 - The short description, shown in the plugin directory, says what Branchline
