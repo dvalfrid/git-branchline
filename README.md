@@ -169,6 +169,21 @@ Requires Git on `PATH`. Git 2.41 or later reads ahead/behind counts in one
 call; older versions fall back to one `rev-list` per branch, which takes
 seconds in a repository with hundreds of branches. Tried with Git 2.56.
 
+<details>
+<summary>Don't have Git? Install it first</summary>
+
+| System | Command |
+| --- | --- |
+| Windows | `winget install --id Git.Git -e` |
+| macOS | `xcode-select --install` (or `brew install git`) |
+| Ubuntu, Debian | `sudo apt install git` |
+| Fedora | `sudo dnf install git` |
+
+Then restart Claude, and check with `git --version`. Installers for every
+system are on [git-scm.com](https://git-scm.com/downloads).
+
+</details>
+
 Needs Claude Code 2.1.284 or later. An older version refuses the mod's code,
 and the pane does not load (see the [FAQ](#faq)). The tests pass from 2.1.284;
 it is tried by hand with 2.1.326 and later, in the desktop app and the
