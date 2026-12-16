@@ -2,7 +2,8 @@
 #   gh workflow run release.yml -f version=0.3.0
 # It runs scripts/release.mjs on a clean checkout of main: the checks, the
 # version in plugin.json and the marketplace entry, CHANGELOG.md, the commit
-# "Release X.Y.Z", the tag vX.Y.Z (pushed before main) and the GitHub release.
+# "Release X.Y.Z", the tag vX.Y.Z (pushed before main), the release branch
+# the plugin directory follows (moved to the release commit) and the GitHub release.
 # With "dry run" ticked it only shows what it would do.
 name: Release
 

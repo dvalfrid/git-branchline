@@ -164,6 +164,8 @@ teal `#1D9E75`, coral `#D85A30`, purple `#7F77DD`, pink `#D4537E`, blue `#378ADD
   remove an image on `main` (`docs/`, `assets/`, the icon) without the
   maintainers deciding to; the README shows screenshots from the website's
   address.
+- The plugin directory follows the `release` branch, which the Release
+  workflow moves to each release commit (#24). Never push to it by hand.
 - Releases go through the Release workflow (`gh workflow run release.yml -f
   version=X.Y.Z`), which runs `scripts/release.mjs` (see CONTRIBUTING.md).
   The marketplace entry points at a release tag, so work on `main` reaches

@@ -105,8 +105,12 @@ marketplace entry, points the entry at the tag `vX.Y.Z`, moves the
 Unreleased lines in `CHANGELOG.md` under `X.Y.Z`, commits "Release X.Y.Z",
 checks that the two versions and the entry's tag agree, tags the commit
 `vX.Y.Z`, pushes the tag and then `main` (so the entry never points at
-a tag that is not there yet), and makes a GitHub release with the changelog
-lines. People get it with
+a tag that is not there yet), moves the `release` branch to the release
+commit, and makes a GitHub release with the changelog lines.
+
+The Claude plugin directory follows the `release` branch, not `main` (its
+"Tracked branch or tag" on the submission page), so work on `main` never
+reaches it: only a release does. Never push to `release` by hand. People get it with
 `claude plugin update git-branchline@git-branchline` and a restart.
 
 Versions follow [Semantic Versioning](https://semver.org/): a fix raises the

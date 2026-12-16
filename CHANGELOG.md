@@ -5,6 +5,8 @@ All notable changes are listed here. Versions follow
 
 ## Unreleased
 
+- A release also moves the `release` branch, which the Claude plugin
+  directory follows, so only releases reach the directory (#24).
 - The website moved to the `gh-pages` branch, and the README shows its
   screenshots from the website. The plugin keeps the images of 0.3.9, which
   the plugin directory needs to accept an update (#23).

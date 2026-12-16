@@ -549,3 +549,8 @@ Later work is in the issues.
   docs/ on main, so part of the plugin. The website moved to the gh-pages
   branch (Pages source gh-pages /), main keeps 0.3.9's images, and the
   README shows the new screenshots from the website's address.
+- 2026-12-16 (#24): the directory scans its tracked branch, which was
+  main, so 0.4.1 went live from 7f84cef with commits after the release.
+  The Release workflow now moves a release branch to each release commit,
+  and the directory follows release. It starts at 7f84cef, the live
+  version. Auto-publish can then be on: only releases reach it.

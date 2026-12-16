@@ -11,8 +11,10 @@
 // entry at the tag v0.2.0 and moves CHANGELOG.md's Unreleased lines under
 // 0.2.0; commits "Release 0.2.0"; checks that plugin.json and the entry agree
 // and tags the commit v0.2.0; pushes the tag, then
-// main (so the entry never points at a tag that is not there); and makes a
-// GitHub release with the changelog lines.
+// main (so the entry never points at a tag that is not there), then moves the
+// release branch to the release commit (the plugin directory follows that
+// branch, so only releases reach it); and makes a GitHub release with the
+// changelog lines.
 
 import { execFileSync, execSync } from 'node:child_process'
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
@@ -24,6 +26,8 @@ const isDry = args.includes('--dry-run')
 const version = args.find(arg => !arg.startsWith('--'))
 const remote = 'origin'
 const branch = 'main'
+/** The branch the plugin directory follows: always the latest release commit. */
+const releaseBranch = 'release'
 
 const inActions = process.env.GITHUB_ACTIONS === 'true'
 const stop = message => {
@@ -108,7 +112,7 @@ if (isDry) {
   say(`plugin.json: version ${plugin.version} → ${version}`)
   say(`marketplace.json: ${plugin.name} → ${JSON.stringify(entry.source)}, version ${version}`)
   say(`CHANGELOG.md: the Unreleased lines go under "## ${version} (${today})"`)
-  say(`then: commit "Release ${version}", tag ${tag}, push the tag, push ${branch}, GitHub release ${tag}`)
+  say(`then: commit "Release ${version}", tag ${tag}, push the tag, push ${branch}, move ${releaseBranch} to it, GitHub release ${tag}`)
   console.log(`\n${notes}\n`)
   summary(`## Dry run: ${plugin.name} ${version}\n\nWould tag \`${tag}\`, point the marketplace entry at it and release:\n\n${notes}`)
   process.exit(0)
@@ -132,7 +136,10 @@ run('git', ['tag', '--annotate', tag, '--message', `${plugin.name} ${version}`])
 // The tag first: the entry on main points at it.
 run('git', ['push', '--quiet', remote, `refs/tags/${tag}`])
 run('git', ['push', '--quiet', remote, branch])
-say(`pushed ${tag} and ${branch}`)
+// Then the branch the plugin directory follows. A plain push: the release
+// branch is always behind main, so it only moves forward.
+run('git', ['push', '--quiet', remote, `HEAD:refs/heads/${releaseBranch}`])
+say(`pushed ${tag} and ${branch}, and moved ${releaseBranch} to the release`)
 
 // The release goes where the tag was pushed: origin's GitHub repository, if it is one.
 const pushedTo = /github\.com[/:]([^/]+\/[^/]+?)(?:\.git)?$/.exec(read('git', ['remote', 'get-url', remote]))?.[1]
