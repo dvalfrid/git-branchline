@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy · Branchline</title>
+<meta name="description" content="Branchline collects no personal data and sends nothing anywhere: what it reads, what it keeps and what it never does.">
+<meta name="theme-color" content="#1a1918">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="canonical" href="https://git-branchline.codeby.se/privacy.html">
+<style>
+:root{--bg:#1a1918;--panel:#262624;--line:#3a3936;--fg:#ece9e0;--dim:#a3a19a;--teal:#1D9E75;
+  --mono:ui-monospace,'Cascadia Code',Consolas,'SF Mono',monospace;--sans:system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 24px}
+nav{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
+nav .brand{display:flex;align-items:center;gap:10px;font-weight:600;text-decoration:none}
+nav .brand img{width:28px;height:28px}
+nav .links{display:flex;gap:22px;font-size:15px}
+nav .links a{color:var(--dim);text-decoration:none}
+nav .links a:hover{color:var(--fg)}
+h1{font-size:40px;line-height:1.15;margin:40px 0 8px}
+h2{font-size:22px;margin:40px 0 8px}
+.dim{color:var(--dim)}
+.lede{font-size:19px;background:linear-gradient(135deg,#1D9E7522,#7F77DD14);border:1px solid #1D9E7555;border-radius:14px;padding:20px 24px;margin:28px 0 0}
+code{font:0.88em var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+ul{padding-left:22px}
+li{margin:6px 0}
+footer{margin:72px 0 0;padding:28px 0 40px;border-top:1px solid var(--line);color:var(--dim);font-size:14px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+footer a{color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="./"><img src="icon.png" alt="">Branchline</a>
+    <div class="links">
+      <a href="./">Home</a>
+      <a href="https://github.com/dvalfrid/git-branchline">GitHub</a>
+    </div>
+  </nav>
+
+  <h1>Privacy policy</h1>
+  <p class="dim">Branchline, a plugin for Claude Code by Code By AB. In effect from 4 December 2026.</p>
+
+  <p class="lede">Branchline collects no personal data. It runs on your own computer, inside Claude Code, makes no network calls and sends nothing anywhere: not to us, not to Anthropic, not to anyone else.</p>
+
+  <h2>What Branchline reads</h2>
+  <ul>
+    <li><strong>The Git repository of your session.</strong> It runs <code>git</code> on your computer to read commits, branches, tags, author names and dates, and draws them in the pane. Nothing of it leaves your computer.</li>
+    <li><strong>Its own <code>plugin.json</code></strong>, to know which version is running.</li>
+    <li><strong>Commands Claude runs.</strong> After a Bash or PowerShell command, Branchline looks at whether it ran <code>git</code>, so it knows to read the repository again. It does not keep the command or send it anywhere.</li>
+  </ul>
+
+  <h2>What Branchline keeps</h2>
+  <p>Through Claude Code's own storage for plugins, on your computer: the two settings in the pane (folding and tag-only commits) and the version it last ran, for the notice after an update. What the pane shows is held only while the session runs.</p>
+
+  <h2>What Branchline changes</h2>
+  <p>Nothing, with one exception you start yourself: after two presses it deletes a local branch that is fully merged, with <code>git branch -d</code>, which refuses unmerged work. Anything else, such as asking Claude about a branch, only fills the prompt box: what you then send to Claude is covered by Anthropic's terms and privacy policy, not by Branchline.</p>
+
+  <h2>No tracking</h2>
+  <p>No analytics, no telemetry, no crash reports, no cookies, no accounts. Branchline has no server.</p>
+
+  <h2>Installing and this website</h2>
+  <p>Claude Code downloads Branchline from GitHub when you install or update it, and this website is hosted on GitHub Pages. GitHub may log those requests, as described in <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>. The website itself sets no cookies and loads nothing from other sites.</p>
+
+  <h2>Changes and contact</h2>
+  <p>If Branchline ever needs to send anything, for example an automatic <code>git fetch</code> you turn on, this page will say so before that version is released. Questions: open an <a href="https://github.com/dvalfrid/git-branchline/issues">issue on GitHub</a>, or contact Code By AB (org. no. 559010-7065) through <a href="https://codeby.se/">codeby.se</a>.</p>
+
+  <footer>
+    <span>Branchline, a plugin for Claude Code · MIT license</span>
+    <span><a href="./">Home</a> · <a href="https://github.com/dvalfrid/git-branchline">GitHub</a> · <a href="https://github.com/dvalfrid/git-branchline/issues">Issues</a></span>
+  </footer>
+</div>
+</body>
+</html>
