@@ -127,6 +127,15 @@ p code,li code{background:#ffffff12;padding:1px 6px;border-radius:5px}
 .note{margin:18px 0 0;color:var(--dim);font-size:14px}
 .note a{color:var(--fg)}
 @media (max-width:520px){.tabbar label{padding:10px 6px;font-size:14px}.tabbar small{display:none}.add{font-size:15.5px;padding:13px 18px}.panel{padding:18px}}
+.gitneed{margin:-14px 0 22px;color:var(--dim);font-size:15px}
+.gitneed summary{cursor:pointer;width:max-content;color:var(--fg)}
+.gitneed summary::marker{color:var(--dim)}
+.gitneed .os{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:12px}
+.gitneed .os > div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.gitneed .os b{display:block;color:var(--fg);font-size:14px;margin-bottom:6px}
+.gitneed .os .install{margin:0;padding:3px 3px 3px 12px;font-size:13px;background:var(--bg)}
+.gitneed .os .install code::before{content:'$ '}
+.gitneed .os button.copy{font-size:12.5px;padding:6px 10px}
 .install code{scrollbar-width:none}
 .install code::-webkit-scrollbar{display:none}
 @media (max-width:760px){.install code{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}}
@@ -266,6 +275,16 @@ footer a{color:var(--dim)}
   <section id="install">
     <h2>Install</h2>
     <p class="sub">Requires Git on <code>PATH</code>. Git 2.41 or later is fastest.</p>
+    <details class="gitneed">
+      <summary>Don't have Git? Install it first</summary>
+      <div class="os">
+        <div><b>Windows</b><div class="install"><code id="git-win">winget install --id Git.Git -e</code><button class="copy" data-copy="git-win">Copy</button></div></div>
+        <div><b>macOS</b><div class="install"><code id="git-mac">xcode-select --install</code><button class="copy" data-copy="git-mac">Copy</button></div></div>
+        <div><b>Ubuntu, Debian</b><div class="install"><code id="git-deb">sudo apt install git</code><button class="copy" data-copy="git-deb">Copy</button></div></div>
+        <div><b>Fedora</b><div class="install"><code id="git-fed">sudo dnf install git</code><button class="copy" data-copy="git-fed">Copy</button></div></div>
+      </div>
+      <p class="note">Then restart Claude, and check with <code>git --version</code>. Installers for every system are on <a href="https://git-scm.com/downloads">git-scm.com</a>.</p>
+    </details>
     <div class="tabs">
       <input type="radio" name="how" id="t-app" checked>
       <input type="radio" name="how" id="t-term">
