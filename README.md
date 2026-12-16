@@ -29,6 +29,10 @@ Git client.
   checked-out branch and how it stands against the base.
 - **Terminal**: a text graph in the style of `git log --graph`.
 - `/branchline` opens the pane and reads the repository again.
+- **In the chat, where there is no pane:** `/branchline graph` answers the
+  newest commits as a text graph, and `/branchline branches` the branches
+  and how each stands against the base. Both work everywhere, also on the
+  web and through Remote Control.
 
 <img src="https://git-branchline.codeby.se/screenshot-graph.png" width="420" alt="The Graph tab in the Claude desktop app: a repository with several branches, release tags and folded stretches"> <img src="https://git-branchline.codeby.se/screenshot-branches.png" width="420" alt="The Branches tab: active branches with HEAD marked, how far each is behind and ahead of main, and branches that are only on the remote">
 
@@ -71,14 +75,15 @@ prompt for you to send, and runs with Claude's usual permission prompts.
   `git`; if so it reads the repository again. It does not change the call,
   keeps nothing of it and sends it nowhere. It reads no messages.
 - **`/branchline`.** The one command it adds, which opens the pane and
-  reads the repository again.
+  reads the repository again; `/branchline graph` and `/branchline branches`
+  answer the same history as text in the chat. All three only read.
 
 Its hooks, all in `hooks/register.tsx`:
 
 | Hook | What it does |
 |---|---|
 | `session.start`, `session.attach` | Adds `/branchline`, opens the pane, starts the 5-second check, shows the update notice once |
-| `command.run` (`/branchline`) | Answers that command only: opens the pane and reads the repository |
+| `command.run` (`/branchline`) | Answers that command only: opens the pane and reads the repository, or with `graph` or `branches` answers the history as text |
 | `tool.call` (Bash, PowerShell) | After the call, reads the repository again if the command ran `git` |
 | `ui.render` (its pane, the row above the prompt) | Draws them |
 | `ui.close` (its pane) | Notes that the pane was closed, so the row above the prompt offers to open it |
@@ -277,6 +282,8 @@ it does read the repository there. The pane would be drawn by the app in
 front of you, which has no place for a mod's pane in a session from another
 computer. Branchline cannot change that. To see the history:
 
+- Type `/branchline graph` or `/branchline branches`: the history as text,
+  in the chat.
 - Run the session on the computer in front of you, in a clone of the
   repository there.
 - Or, on the other computer, run `claude` in a terminal: Branchline draws
@@ -294,6 +301,8 @@ web app, which shows it in some sessions (once, as a side tab "Plugin
 git-branchline") and not in others. Branchline cannot change that. To see the
 history:
 
+- Type `/branchline graph` or `/branchline branches`: the history as text,
+  in the chat.
 - Use the Claude desktop app, or VS Code, with the repository on your own
   computer.
 - Or run `claude` in a terminal there: Branchline draws its graph as text.

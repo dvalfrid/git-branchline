@@ -7,6 +7,7 @@ import { layoutGraph, tipOf } from './core/layout'
 import { assignOwners, edgeOwner } from './core/owners'
 import { LANE_COLORS, PAD, ROW, chipLabel, graphBand, graphSvg, metaChoices, pills, type Shown } from './core/svg'
 import { textGraph } from './core/textgraph'
+import { branchesReport, graphReport } from './core/report'
 import { branchListSvg } from './core/branches-svg'
 import { askPrompt, canDeleteHere, deletePrompt, detailsMarkdown } from './core/details'
 import { bandStatus, branchTable, groupBranches, headline } from './core/table'
@@ -258,7 +259,7 @@ export const register: Register = (on, given) => {
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: 'branchline',
-      description: "Show the Git history of this session's repo in a pane",
+      description: "Show the Git history of this session's repo in a pane; `graph` or `branches` answers as text in the chat",
     })
     // A reload keeps a pane that was up: ask the engine rather than guess.
     void $.ui.panes()
@@ -275,14 +276,28 @@ export const register: Register = (on, given) => {
     return next(e)
   })
 
-  on('command.run', { command: 'branchline' }, async $ => {
+  on('command.run', { command: 'branchline' }, async ($, e) => {
     await loadPrefs($).catch(() => undefined)
+    const word = e.args.trim().toLowerCase().split(/\s+/)[0] ?? ''
+
+    // The history as text in the chat, for where the app shows no pane (#29).
+    // Read now, so the answer is current even if the timer has not run yet.
+    if (word === 'graph' || word === 'log') {
+      await watch($).check(true)
+      return { text: graphReport(await read($, snapshot), (await read($, prefs)).show) }
+    }
+    if (word === 'branches') {
+      await watch($).check(true)
+      return { text: branchesReport(await read($, snapshot)) }
+    }
+    if (word !== '') return { text: `Unknown: ${word}. Use /branchline for the pane, /branchline graph or /branchline branches for text in the chat.` }
+
     const opened = await showPane($)
     await watch($).check(true)
 
     // Say what happened: "updated" read as if a new version was installed (#28).
     if (opened.isPlaced) return { text: 'Branchline opened its pane with the latest history.' }
-    return { text: `Branchline read the history, but this app shows no pane here (${opened.reason}).` }
+    return { text: `Branchline read the history, but this app shows no pane here (${opened.reason}). /branchline graph and /branchline branches show it as text in the chat.` }
   })
 
   // Closed by the person (or dropped by a reload): the row above the prompt comes back.

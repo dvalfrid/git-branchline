@@ -5,6 +5,10 @@ All notable changes are listed here. Versions follow
 
 ## Unreleased
 
+- `/branchline graph` and `/branchline branches` answer the history as
+  text in the chat: a text graph of the newest commits, and the branches
+  and how each stands against the base. They work where the app shows no
+  pane, such as Claude Code on the web and Remote Control (#29).
 - `/branchline` says what it did: "Branchline opened its pane with the
   latest history.", or, where the app shows no pane, that it read the
   history and why there is no pane. It used to say "Branchline updated.",

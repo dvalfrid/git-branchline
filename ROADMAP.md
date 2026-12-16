@@ -564,3 +564,10 @@ Later work is in the issues.
   the history and the app's reason. "Branchline updated." read as a new
   version. In the web and Remote Control cases the app may still report the
   pane as placed; the FAQ does not quote the reply.
+- 2026-12-16 (#29): /branchline graph and /branchline branches answer as
+  text in the chat (hooks/core/report.ts), for where the app shows no pane.
+  A code block of plain text, not a Markdown table, so it reads the same
+  whether or not the chat renders Markdown. The graph is folded and cut at
+  40 lines, each group at 25 branches. The text goes to the model too, so
+  Claude can be asked about it; the pane's answer names both commands when
+  the app reports no pane.

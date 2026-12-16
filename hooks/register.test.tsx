@@ -103,7 +103,21 @@ test('/branchline says so when the app shows no pane', async ($, on) => {
   on('process.run', (_, e) => ({ value: fakeGit(e.argv) }))
 
   const { text } = await $.command.run(BRANCHLINE)
-  expect(text).toBe('Branchline read the history, but this app shows no pane here (no surface is attached).')
+  expect(text).toBe('Branchline read the history, but this app shows no pane here (no surface is attached). /branchline graph and /branchline branches show it as text in the chat.')
+})
+
+test('/branchline graph and branches answer the history as text in the chat', async ($, on) => {
+  on('command.register', () => ({ value: { command: 'branchline' } }))
+  on('ui.open', () => ({ value: { isPlaced: false, reason: 'no surface is attached' } }))
+  on('process.run', (_, e) => ({ value: fakeGit(e.argv) }))
+
+  const graph = await $.command.run({ ...BRANCHLINE, args: 'graph' })
+  expect(graph.text).toContain('```text')
+  expect(graph.text).toContain('HEAD -> main')
+  const branches = await $.command.run({ ...BRANCHLINE, args: ' Branches ' })
+  expect(branches.text).toMatch(/\* main /)
+  const unknown = await $.command.run({ ...BRANCHLINE, args: 'tree' })
+  expect(unknown.text).toContain('Unknown: tree.')
 })
 
 test('the pane shows the branches in groups, on every surface', async ($, on) => {
