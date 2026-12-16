@@ -101,7 +101,25 @@ In any session whose folder is a Git repository:
 
 ## Install
 
-At the prompt of a Claude Code terminal session:
+### From Anthropic's plugin directory
+
+Branchline is listed in Anthropic's plugin directory, so there is no
+marketplace to add:
+
+- **In the Claude app:** open **Customize** → **Plugins**
+  ([claude.ai/customize/plugins](https://claude.ai/customize/plugins)),
+  search for **Branchline**, open it and press **Add**. A plugin added there
+  reaches Claude Code through your account.
+- **In a Claude Code terminal:** run `/plugin`, search for **Branchline** on
+  the **Discover** tab and install it.
+
+A new version reaches the directory after Anthropic has checked it, so the
+directory can be a release or two behind this repository.
+
+### From this repository
+
+For the newest release at once, add this repository as a marketplace. At
+the prompt of a Claude Code terminal session:
 
 ```
 /plugin install git-branchline --marketplace dvalfrid/git-branchline
