@@ -257,6 +257,21 @@ test('quiet stretches fold when they do not fit, and one expands with a press', 
   expect((await graph()).alt).toBe('Commit graph: 3 rows (9 commits, quiet stretches folded) on 1 lane.')
   await ui.unmount()
 
+  // VS Code lays floats out in the flow, so there the graph is stacked
+  // slices with nothing floating, and Expand is a visible button beside its row.
+  const code = await $.ui.mount({ ...PANE, surface: 'vscode', props: { ...PANE.props, scroll: { offset: 0, bodyRows: 10 } } })
+  const slices = (await drawings(code)).map(svg => svg.props as { alt: string; height: number; source: string })
+  expect(slices.map(svg => svg.height)).toEqual([24, 24, 24])
+  expect(slices[0]!.alt).toBe('Commit graph: 3 rows (9 commits, quiet stretches folded) on 1 lane.')
+  expect(slices.map(svg => svg.source).join('')).toContain('7 commits')
+  expect(slices.map(svg => svg.source).join('')).not.toContain('class="chip"')
+  expect((await code.find({ key: 'expand-c1' }))?.text).toBe('Expand')
+  await code.press({ key: 'expand-c1' })
+  expect((await drawings(code))[0]!.props.alt).toBe('Commit graph: 9 commits on 1 lane.')
+  expect((await code.find({ key: 'fold-c1' }))?.text).toBe('Fold')
+  await code.press({ key: 'fold-c1' })
+  await code.unmount()
+
   // A narrow pane (36 cells, about 254 px of body): the graph fills it, its
   // chips held to the right edge, counted back from it.
   const narrow = await $.ui.mount({ ...PANE, surface: 'desktop', props: { ...PANE.props, bodyColumns: 36, scroll: { offset: 0, bodyRows: 10 } } })
