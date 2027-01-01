@@ -571,3 +571,13 @@ Later work is in the issues.
   40 lines, each group at 25 branches. The text goes to the model too, so
   Claude can be asked about it; the pane's answer names both commands when
   the app reports no pane.
+- 2026-12-18 (#30): the VS Code extension lays a position "absolute" Box out
+  in the flow and draws a transparent color as plain text, so the floats
+  from #14 and #15 opened large gaps and their buttons sat apart from their
+  chips. On the vscode surface nothing floats: the graph is cut into slices
+  stacked in the flow, each folded or expanded run's row a slice of its own
+  with a visible Expand or Fold beside it. Stacked in a browser the slices
+  are the same picture as the whole graph, pixel for pixel. Whether the
+  extension makes a row with a button taller than its 24 px slice, which
+  would break the line there, is not measured. The desktop app keeps the
+  chips and floats.
