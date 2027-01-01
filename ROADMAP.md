@@ -2,14 +2,15 @@
 
 ## Now / next
 
-Steps 1–9 are done and 0.3.5 is released. Toward 1.0:
+Steps 1–9 are done and 0.5.0 is released. Toward 1.0:
 
 - [x] Install from the marketplace, tried in a clean configuration.
 - [x] Unusual repositories (empty, detached, shallow, worktree, submodule,
       hundreds of branches), tried against real ones.
 - [x] Checks in CI: validate, tests, code rules, types; releases from the
       Release workflow.
-- [ ] Try VS Code.
+- [x] Try VS Code: tried 2027-01-01 in VS Code 1.151.1 with the Claude
+      extension 2.1.358; Expand and Fold work (#30, #31).
 - [x] Try the mobile app: through Remote Control the command works, the pane
       is not shown (below).
 - [x] Say which Claude Code version is needed, and what to do when the mod
@@ -26,9 +27,9 @@ Steps 1–9 are done and 0.3.5 is released. Toward 1.0:
 - [x] A real screenshot of the pane for the README, the website and the
       plugin directory (`docs/screenshot-graph.png`,
       `docs/screenshot-branches.png`, taken on a larger repository).
-- [ ] Submit to the plugin directory. 0.3.5 was submitted; the review
-      asked for a README section on turning the mod off (2026-12-14,
-      below), so the next release is submitted in its place.
+- [x] Submit to the plugin directory: published since 2026-12-15, and the
+      directory follows the `release` branch (#24). It showed 0.5.0 on
+      2027-01-01, the day of that release.
 - [x] The first release from the Release workflow: 0.3.0.
 
 Anything new starts as an issue.
