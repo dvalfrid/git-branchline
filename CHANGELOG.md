@@ -5,6 +5,8 @@ All notable changes are listed here. Versions follow
 
 ## Unreleased
 
+- The README says what to do when the desktop app still runs an older
+  version after a release of a plugin added from the directory.
 - Long-lived branches (`main`, `master`, `trunk`, `develop`, `dev`,
   `release`, `staging`, `production`, `gh-pages`) are no longer counted as
   merged branches that can go, and **Delete merged branches** leaves them.

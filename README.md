@@ -225,6 +225,17 @@ when you turn it on again.
 
 ### Update and uninstall
 
+An install from the Claude plugin directory follows the directory, not this
+repository's releases. If you added Branchline in the Claude app, the desktop
+app runs the copy synced from your account (under `~/.claude/plugins/synced`),
+and after a new version a new session there can still run the older one.
+Claude Code in a terminal
+[syncs that copy in the background at each start](https://code.claude.com/docs/en/plugins/loading.md#synced-plugins):
+start `claude` once in a terminal, signed in with the same account, then
+start a new session in the app.
+
+The rest of this section is for an install from this repository.
+
 A new release reaches you when you ask for it, then restart Claude Code:
 
 ```
