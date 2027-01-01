@@ -522,6 +522,44 @@ export const register: Register = (on, given) => {
       const whole = graphSvg(rows, layout, options)
       const runs = layout.rows.slice(0, whole.rows).flatMap((row, index) => (isRun(rows[row.row]!) ? [{ commit: rows[row.row]!, index }] : []))
       if (runs.length === 0) return <Svg source={whole.source} alt={whole.alt} height={whole.height} isInteractive />
+      const press = (commit: GraphCommit) => () =>
+        void update($, expandedRuns, list => (commit.count !== undefined ? [...list, commit.id] : list.filter(id => id !== commit.id)))
+      if (e.surface === 'vscode') {
+        // VS Code's extension lays a position "absolute" Box out in the flow
+        // and draws a transparent color as plain text: the floats below would
+        // each add a drawing nearly the graph's height, and their buttons sit
+        // apart from their chips. Here the graph is cut into slices stacked in
+        // the flow instead, unscaled and 100% wide, so their lines meet, and a
+        // run's row is a slice of its own with a visible Expand or Fold beside it.
+        const cuts = runs.flatMap(({ index }) => [index, index + 1])
+        const edges = [...new Set([0, ...cuts, whole.rows])].filter(edge => edge <= whole.rows).sort((a, b) => a - b)
+        const slice = (from: number, to: number, chips: boolean) => {
+          const band = { top: from * ROW, bottom: to * ROW }
+          return graphBand(rows, layout, whole.rows, { ...options, chips }, band, { top: band.top, height: band.bottom - band.top })
+        }
+        return (
+          <Box flexDirection="column">
+            {edges.slice(0, -1).map((from, i) => {
+              const to = edges[i + 1]!
+              const run = runs.find(({ index }) => index === from)
+              if (!run) {
+                return <Svg key={`slice-${from}`} source={slice(from, to, true)} alt={i === 0 ? whole.alt : ''} height={(to - from) * ROW} isInteractive />
+              }
+              const label = chipLabel(run.commit)!
+              return (
+                <Box key={`run-${run.commit.id}`} flexDirection="row" alignItems="center" columnGap={1}>
+                  <Box flexDirection="column" flexGrow={1}>
+                    <Svg source={slice(from, to, false)} alt={i === 0 ? whole.alt : ''} height={ROW} isInteractive />
+                  </Box>
+                  <Button key={`${label === 'Expand' ? 'expand' : 'fold'}-${run.commit.id}`} plain onPress={press(run.commit)}>
+                    <Text color="suggestion" size="caption">{label}</Text>
+                  </Button>
+                </Box>
+              )
+            })}
+          </Box>
+        )
+      }
       // The floats take the pointer from whatever lies under them, so each
       // draws the graph itself, from its chip's row down to the next chip's,
       // with those rows' tooltips, and the graph under them draws only the

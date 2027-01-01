@@ -5,6 +5,9 @@ All notable changes are listed here. Versions follow
 
 ## Unreleased
 
+- In VS Code, a graph with folded stretches no longer opens large gaps,
+  and Expand and Fold work again: the graph is drawn in slices with a
+  visible Expand or Fold beside each folded row (#30).
 - `/branchline graph` and `/branchline branches` answer the history as
   text in the chat: a text graph of the newest commits, and the branches
   and how each stands against the base. They work where the app shows no

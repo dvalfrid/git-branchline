@@ -115,6 +115,8 @@ just before the author and date.
 **Per surface:**
 - `desktop`/`vscode`: an `Svg` element for the graph (source up to 131,072
   characters), and the Branches tab as SVG strips with buttons.
+  In `vscode` nothing may float: a graph with folded stretches is slices
+  stacked in the flow, with a visible Expand or Fold beside each (#30).
 - `terminal`: a text graph in the style of `git log --graph --oneline`, and
   Markdown tables for branches.
 - `mobile`: the branch list only.
