@@ -2,14 +2,15 @@
 
 ## Now / next
 
-Steps 1–9 are done and 0.3.5 is released. Toward 1.0:
+Steps 1–9 are done and 0.5.0 is released. Toward 1.0:
 
 - [x] Install from the marketplace, tried in a clean configuration.
 - [x] Unusual repositories (empty, detached, shallow, worktree, submodule,
       hundreds of branches), tried against real ones.
 - [x] Checks in CI: validate, tests, code rules, types; releases from the
       Release workflow.
-- [ ] Try VS Code.
+- [x] Try VS Code: tried 2027-01-01 in VS Code 1.151.1 with the Claude
+      extension 2.1.358; Expand and Fold work (#30, #31).
 - [x] Try the mobile app: through Remote Control the command works, the pane
       is not shown (below).
 - [x] Say which Claude Code version is needed, and what to do when the mod
@@ -26,9 +27,9 @@ Steps 1–9 are done and 0.3.5 is released. Toward 1.0:
 - [x] A real screenshot of the pane for the README, the website and the
       plugin directory (`docs/screenshot-graph.png`,
       `docs/screenshot-branches.png`, taken on a larger repository).
-- [ ] Submit to the plugin directory. 0.3.5 was submitted; the review
-      asked for a README section on turning the mod off (2026-12-14,
-      below), so the next release is submitted in its place.
+- [x] Submit to the plugin directory: published since 2026-12-15, and the
+      directory follows the `release` branch (#24). It showed 0.5.0 on
+      2027-01-01, the day of that release.
 - [x] The first release from the Release workflow: 0.3.0.
 
 Anything new starts as an issue.
@@ -581,3 +582,14 @@ Later work is in the issues.
   extension makes a row with a button taller than its 24 px slice, which
   would break the line there, is not measured. The desktop app keeps the
   chips and floats.
+- 2027-01-01 (#32): long-lived branches are not counted as ones that can go,
+  in `/branchline branches` or by **Delete merged branches**. `release` is
+  merged into `main` by design and was counted. The list is short and fixed,
+  of the usual names: `main`, `master`, `trunk` (default branches, also when
+  the base is another one), `develop`, `dev` (integration), `release`,
+  `staging`, `production` (what is released or deployed) and `gh-pages` (a
+  published site). Names match exactly, so a finished `release/1.0` or
+  `dev/login` is cleaned up like any branch. The rule is `canGo` in
+  `hooks/core/details.ts`; deleting one such branch after opening it only asks
+  `canDeleteHere`, as before. A setting for other names is not built until
+  someone asks.

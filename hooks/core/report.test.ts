@@ -65,6 +65,14 @@ test('/branchline branches lists the groups, how each branch stands, and what ca
   expect(text).toContain('1 merged local branch can go')
 })
 
+test('long-lived branches are not counted as ones that can go', () => {
+  const merged = (name: string) => branch(name, { status: 'merged', ahead: 0, behind: 4, group: 'old' })
+  const staying = ['main', 'master', 'trunk', 'develop', 'dev', 'release', 'staging', 'production', 'gh-pages'].map(merged)
+  expect(branchesReport(shot(HISTORY, staying))).not.toContain('can go')
+  // Only the exact names stay: a finished release/1.0 is cleaned up like any branch.
+  expect(branchesReport(shot(HISTORY, [...staying, merged('release/1.0')]))).toContain('1 merged local branch can go')
+})
+
 test('long groups are cut, with how many more', () => {
   const many = Array.from({ length: 5 }, (_, i) => branch(`b${i}`, {}))
   expect(branchesReport(shot([], many), 3)).toContain('  … and 2 more')

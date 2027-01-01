@@ -52,6 +52,16 @@ export const askPrompt = (branch: Branch, base: string): string => {
 export const canDeleteHere = (branch: Branch): boolean =>
   branch.kind === 'local' && !branch.isHead && branch.status !== 'base' && branch.ahead === 0
 
+/** Branches meant to stay though everything on them is merged, by their exact names. */
+const LONG_LIVED = new Set(['main', 'master', 'trunk', 'develop', 'dev', 'release', 'staging', 'production', 'gh-pages'])
+
+/**
+ * Whether a branch is one to clean up: deletable here and not a long-lived one.
+ * It decides the "can go" count and the bulk delete; deleting a single branch
+ * only asks `canDeleteHere`.
+ */
+export const canGo = (branch: Branch): boolean => canDeleteHere(branch) && !LONG_LIVED.has(branch.name)
+
 /**
  * The prompt for a delete the pane leaves to Claude: an unmerged local branch
  * (work would be lost) or a branch on the remote (others may use it).

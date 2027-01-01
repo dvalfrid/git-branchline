@@ -9,7 +9,7 @@ import { LANE_COLORS, PAD, ROW, chipLabel, graphBand, graphSvg, metaChoices, pil
 import { textGraph } from './core/textgraph'
 import { branchesReport, graphReport } from './core/report'
 import { branchListSvg } from './core/branches-svg'
-import { askPrompt, canDeleteHere, deletePrompt, detailsMarkdown } from './core/details'
+import { askPrompt, canDeleteHere, canGo, deletePrompt, detailsMarkdown } from './core/details'
 import { bandStatus, branchTable, groupBranches, headline } from './core/table'
 import { deleteBranches, readBranchDetails, readRepo, readSignature } from './repo'
 import { createWatcher, runsGit, type Watcher } from './watch'
@@ -717,7 +717,7 @@ export const register: Register = (on, given) => {
 
       // In Old local: delete every merged branch at once, after a look at the list.
       const bulkDelete = (branches: Branch[]) => {
-        const merged = branches.filter(canDeleteHere).map(branch => branch.name)
+        const merged = branches.filter(canGo).map(branch => branch.name)
         if (merged.length === 0) return null
         if (pending?.isBulk) {
           const names = pending.names
