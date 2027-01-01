@@ -5,6 +5,8 @@ All notable changes are listed here. Versions follow
 
 ## Unreleased
 
+## 0.5.0 (2027-01-01)
+
 - In VS Code, a graph with folded stretches no longer opens large gaps,
   and Expand and Fold work again: the graph is drawn in slices with a
   visible Expand or Fold beside each folded row (#30).
