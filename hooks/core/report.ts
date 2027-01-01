@@ -5,6 +5,7 @@
 
 import type { Branch, Snapshot } from '../../types'
 import { compactCommits } from './compact'
+import { canGo } from './details'
 import { layoutGraph, tipOf } from './layout'
 import { metaChoices, pills, SHOW_ALL, type Shown } from './svg'
 import { STATUS_LABEL, groupBranches } from './table'
@@ -106,7 +107,7 @@ export const branchesReport = (snapshot: Snapshot, limit = BRANCH_LIMIT): string
     }
     if (group.branches.length > limit) lines.push(`  … and ${group.branches.length - limit} more`)
   }
-  const merged = ok.branches.filter(branch => branch.status === 'merged' && branch.kind === 'local' && !branch.isHead).length
+  const merged = ok.branches.filter(canGo).length
   const note = merged > 0 ? `\n${merged} merged local ${merged === 1 ? 'branch' : 'branches'} can go; the pane's Branches tab deletes them.` : ''
   return `${title(ok)}\n\n${codeBlock(lines)}${note}`
 }

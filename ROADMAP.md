@@ -581,3 +581,14 @@ Later work is in the issues.
   extension makes a row with a button taller than its 24 px slice, which
   would break the line there, is not measured. The desktop app keeps the
   chips and floats.
+- 2027-01-01 (#32): long-lived branches are not counted as ones that can go,
+  in `/branchline branches` or by **Delete merged branches**. `release` is
+  merged into `main` by design and was counted. The list is short and fixed,
+  of the usual names: `main`, `master`, `trunk` (default branches, also when
+  the base is another one), `develop`, `dev` (integration), `release`,
+  `staging`, `production` (what is released or deployed) and `gh-pages` (a
+  published site). Names match exactly, so a finished `release/1.0` or
+  `dev/login` is cleaned up like any branch. The rule is `canGo` in
+  `hooks/core/details.ts`; deleting one such branch after opening it only asks
+  `canDeleteHere`, as before. A setting for other names is not built until
+  someone asks.

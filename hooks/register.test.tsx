@@ -447,7 +447,7 @@ test('the terminal leaves out the parts of a row the settings hide', async ($, o
 })
 
 /** The demo repo plus two merged local branches; `git branch -d` refuses `done2`. */
-const withMerged = (deleted: string[]) => (argv: readonly string[]) => {
+const withMerged = (deleted: string[], extra: string[] = []) => (argv: readonly string[]) => {
   const args = argv.join(' ')
   const ok = (stdout: string) => ran(0, stdout)
   if (args.includes('branch -d -- ')) {
@@ -458,24 +458,24 @@ const withMerged = (deleted: string[]) => (argv: readonly string[]) => {
       : ok(`Deleted branch ${name} (was c1).\n`)
   }
   if (args.includes('ahead-behind')) {
-    return ok(fakeGit(argv).stdout + [row('refs/heads/done1', '0 3'), row('refs/heads/done2', '0 7')].join('\n') + '\n')
+    return ok(fakeGit(argv).stdout + [row('refs/heads/done1', '0 3'), row('refs/heads/done2', '0 7'), ...extra.map(name => row(`refs/heads/${name}`, '0 1'))].join('\n') + '\n')
   }
   if (args.includes('for-each-ref') && args.includes('refs/tags')) {
-    return ok(fakeGit(argv).stdout + [row('refs/heads/done1', 'c1', '', '2026-01-02', ' '), row('refs/heads/done2', 'c2', '', '2026-01-03', ' ')].join('\n') + '\n')
+    return ok(fakeGit(argv).stdout + [row('refs/heads/done1', 'c1', '', '2026-01-02', ' '), row('refs/heads/done2', 'c2', '', '2026-01-03', ' '), ...extra.map(name => row(`refs/heads/${name}`, 'c1', '', '2026-01-01', ' '))].join('\n') + '\n')
   }
   if (args.includes('origin/main..')) return ok('')
   if (args.includes('--numstat')) return ok('')
   return fakeGit(argv)
 }
 
-const branchesPane = async ($: Engine, on: On, deleted: string[], filled: string[] = []) => {
+const branchesPane = async ($: Engine, on: On, deleted: string[], filled: string[] = [], extra: string[] = []) => {
   on('command.register', () => ({ value: { command: 'branchline' } }))
   on('ui.open', () => ({ value: { isPlaced: true } }))
   on('prompt.fill', (_, e) => {
     filled.push(e.text)
     return { isFilled: true }
   })
-  on('process.run', (_, e) => ({ value: withMerged(deleted)(e.argv) }))
+  on('process.run', (_, e) => ({ value: withMerged(deleted, extra)(e.argv) }))
   await $.command.run(BRANCHLINE)
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
   await ui.press({ key: 'tab-branches' })
@@ -535,6 +535,25 @@ test('Old local deletes its merged branches together, and says what git refused'
   expect((await ui.find({ type: 'Text', text: /refused/ }))?.text).toBe(
     "Deleted 1; git refused done2 (error: the branch 'done2' is not fully merged)",
   )
+  await ui.unmount()
+})
+
+test('a long-lived branch is left out of the bulk delete but can be deleted by itself', async ($, on) => {
+  const deleted: string[] = []
+  const ui = await branchesPane($, on, deleted, [], ['release'])
+
+  await ui.press({ key: 'delete-merged' })
+  expect((await ui.find({ type: 'Markdown', text: /Delete these/ }))?.text).toBe(
+    'Delete these 2 merged branches?\n\n- `done2`\n- `done1`',
+  )
+  await ui.press({ key: 'cancel-bulk' })
+
+  await ui.press({ key: 'open-release' })
+  await settle()
+  await ui.press({ key: 'delete-release' })
+  await ui.press({ key: 'confirm-release' })
+  await settle()
+  expect(deleted).toEqual(['release'])
   await ui.unmount()
 })
 

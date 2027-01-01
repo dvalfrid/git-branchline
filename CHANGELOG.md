@@ -5,6 +5,11 @@ All notable changes are listed here. Versions follow
 
 ## Unreleased
 
+- Long-lived branches (`main`, `master`, `trunk`, `develop`, `dev`,
+  `release`, `staging`, `production`, `gh-pages`) are no longer counted as
+  merged branches that can go, and **Delete merged branches** leaves them.
+  Each can still be deleted by itself (#32).
+
 ## 0.5.0 (2027-01-01)
 
 - In VS Code, a graph with folded stretches no longer opens large gaps,
