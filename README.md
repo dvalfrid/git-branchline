@@ -423,9 +423,12 @@ choices.
 
 ## Develop
 
+Get a copy of this repository, following
+[GitHub's instructions for cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository).
+Then point Claude Code at the folder:
+
 ```
-git clone https://github.com/dvalfrid/git-branchline
-claude --plugin-dir ./git-branchline
+claude --plugin-dir <path to the folder>
 ```
 
 The folder is watched, and the mod reloads when you save. In the desktop app,

@@ -5,6 +5,9 @@ All notable changes are listed here. Versions follow
 
 ## Unreleased
 
+- The README and CONTRIBUTING point to GitHub's instructions for cloning, so
+  that the plugin directory's check does not read them as a command that
+  downloads and runs code (#13).
 - The README says what to do when the desktop app still runs an older
   version after a release of a plugin added from the directory.
 - Long-lived branches (`main`, `master`, `trunk`, `develop`, `dev`,

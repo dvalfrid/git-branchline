@@ -17,9 +17,11 @@ Thanks for helping. Bug reports, ideas and pull requests are all welcome.
 You need [Claude Code](https://claude.com/claude-code) and Git. There are no
 npm dependencies.
 
+Get a copy of this repository (or of your fork), following
+[GitHub's instructions for cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository).
+In its folder, start Claude Code with the mod loaded from it:
+
 ```
-git clone https://github.com/dvalfrid/git-branchline
-cd git-branchline
 claude --plugin-dir .
 ```
 
