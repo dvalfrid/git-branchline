@@ -281,6 +281,63 @@ test('quiet stretches fold when they do not fit, and one expands with a press', 
   await narrow.unmount()
 })
 
+test('in VS Code several folded stretches draw each row once, and each opens and folds by itself', async ($, on) => {
+  // Two quiet stretches, c1-c5 and d1-d5, with a tagged commit between them,
+  // and a branch off the root running beside both.
+  const ids = ['c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'v1', 'd1', 'd2', 'd3', 'd4', 'd5', 'root']
+  const refs: Record<string, string> = { c0: 'HEAD -> main', v1: 'tag: v1' }
+  const log =
+    [
+      row('side', 'root', '2026-11-02', 'Linda', 'topic', 'side work'),
+      ...ids.map((id, i) => row(id, ids[i + 1] ?? '', '2026-11-01', 'Lars', refs[id] ?? '', `edit ${id}`)),
+    ].join(RS + '\n') + RS
+  on('command.register', () => ({ value: { command: 'branchline' } }))
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('process.run', (_, e) => {
+    const args = e.argv.join(' ')
+    if (args.includes(' log ')) return { value: ran(0, log) }
+    if (args.includes('ahead-behind')) return { value: ran(0, row('refs/heads/main', '0 0')) }
+    if (args.includes('for-each-ref')) return { value: ran(0, row('refs/heads/main', 'c0', '', '2026-11-01', '*')) }
+    if (args.includes('symbolic-ref')) return { value: ran(1, '') }
+    return { value: fakeGit(e.argv) }
+  })
+  await $.command.run(BRANCHLINE)
+
+  const ui = await $.ui.mount({ ...PANE, surface: 'vscode', props: { ...PANE.props, scroll: { offset: 0, bodyRows: 10 } } })
+  const look = async () => {
+    const svgs = (await drawings(ui)).map(svg => svg.props as { height: number; source: string })
+    return {
+      heights: svgs.map(svg => svg.height / 24),
+      // The rows each slice draws, and where in the graph it starts.
+      rows: svgs.flatMap(svg => [...svg.source.matchAll(/<g class="r r(\d+)">/g)].map(found => Number(found[1]))),
+      tops: svgs.map(svg => Math.abs(Number(/<g transform="translate\(0 (-?\d+)\)">/.exec(svg.source)![1])) / 24),
+    }
+  }
+  const upTo = (count: number) => Array.from({ length: count }, (_, i) => i)
+  const floats = async () => (await ui.findAll({ type: 'Box' })).filter(box => box.props.position === 'absolute').length
+
+  // side, c0, [c1-c5], v1, [d1-d5], root: nothing floats, and the slices
+  // follow on from each other, so the lines meet.
+  expect(await look()).toEqual({ heights: [2, 1, 1, 1, 1], rows: upTo(6), tops: [0, 2, 3, 4, 5] })
+  expect(await floats()).toBe(0)
+
+  // The lower one opens by itself; the upper one stays folded.
+  await ui.press({ key: 'expand-d1' })
+  expect(await look()).toEqual({ heights: [2, 1, 1, 1, 5], rows: upTo(10), tops: [0, 2, 3, 4, 5] })
+  expect((await ui.find({ key: 'expand-c1' }))?.text).toBe('Expand')
+  expect((await ui.find({ key: 'fold-d1' }))?.text).toBe('Fold')
+
+  // Both open, then the upper one folds again and the lower stays open.
+  await ui.press({ key: 'expand-c1' })
+  expect((await look()).rows).toEqual(upTo(14))
+  await ui.press({ key: 'fold-c1' })
+  expect((await look()).rows).toEqual(upTo(10))
+  expect(await ui.find({ key: 'fold-d1' })).toBeDefined()
+  await ui.press({ key: 'fold-d1' })
+  expect((await look()).rows).toEqual(upTo(6))
+  await ui.unmount()
+})
+
 test("Claude's git commands make the pane read the repo again", async ($, on) => {
   let tip = 'a1'
   on('command.register', () => ({ value: { command: 'branchline' } }))
